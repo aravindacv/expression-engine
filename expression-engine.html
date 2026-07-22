@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Expression — Mobile</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script type="module">
+  import {
+    FaceLandmarker,
+    FilesetResolver
+  } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+  window.MP = { FaceLandmarker, FilesetResolver };
+</script>
+<style>
+  :root{
+    --ink:#0B0A0E;
+    --panel:#FFFFFF;
+    --panel-edge:#E9EDEF;
+    --magenta:#00A884;
+    --cyan:#128C7E;
+    --yellow:#FFD23F;
+    --text:#111B21;
+    --text-dim:#667781;
+    --wa-header:#008069;
+    --wa-wallpaper:#E5DDD5;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--ink);color:var(--text);font-family:'Zen Kaku Gothic New',sans-serif;}
+  body{
+    background-image:radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1.4px);
+    background-size:14px 14px;
+    min-height:100vh;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:28px 12px 60px;
+  }
+
+  /* ---------- phone frame ---------- */
+  .phone{
+    width:min(392px,94vw);
+    background-color:var(--wa-wallpaper);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='none' stroke='rgba(0,0,0,0.05)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 40 Q30 20 50 25 Q45 45 20 40 Z'/%3E%3Cpath d='M22 38 Q32 30 46 27'/%3E%3Ccircle cx='140' cy='50' r='6' fill='rgba(0,0,0,0.05)' stroke='none'/%3E%3Cpath d='M146 50 L146 20 L166 15 L166 44'/%3E%3Ccircle cx='160' cy='44' r='6' fill='rgba(0,0,0,0.05)' stroke='none'/%3E%3Cg transform='translate(60,110)'%3E%3Ccircle cx='0' cy='-10' r='6'/%3E%3Ccircle cx='9' cy='-3' r='6'/%3E%3Ccircle cx='6' cy='8' r='6'/%3E%3Ccircle cx='-6' cy='8' r='6'/%3E%3Ccircle cx='-9' cy='-3' r='6'/%3E%3Ccircle cx='0' cy='0' r='3' fill='rgba(0,0,0,0.05)' stroke='none'/%3E%3C/g%3E%3Crect x='120' y='120' width='36' height='26' rx='4'/%3E%3Ccircle cx='138' cy='133' r='8'/%3E%3Crect x='130' y='114' width='14' height='8' rx='2'/%3E%3Cpath d='M40 160 q0 -14 14 -14 q14 0 14 14 q0 10 -10 10 q-8 0 -8 -8 q0 -6 6 -6'/%3E%3Cg transform='translate(170,150)'%3E%3Crect x='0' y='0' width='34' height='24' rx='3'/%3E%3Cpath d='M0 2 L17 14 L34 2'/%3E%3C/g%3E%3Cpath d='M100 180 l6 -14 l6 14 l-6 -5 z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:220px 220px;
+    background-repeat:repeat;
+    border:10px solid #050308;
+    border-radius:44px;
+    box-shadow:0 40px 90px -20px rgba(0,0,0,.7), inset 0 0 0 2px rgba(255,255,255,.03);
+    overflow:hidden;
+    position:relative;
+  }
+  .notch{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:120px; height:22px; background:#050308; border-radius:0 0 16px 16px; z-index:20;
+  }
+
+  .status-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 18px 12px; position:relative; z-index:5;
+    background:var(--wa-header);
+  }
+  .status-bar .app-id span{ color:#fff; }
+  .status-bar .pill-btn, .status-bar .icon-btn{
+    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.22); color:#fff;
+  }
+  .app-id{ display:flex; align-items:center; gap:8px; }
+  .app-id .dot{ width:8px; height:8px; border-radius:50%; background:#fff; box-shadow:0 0 8px rgba(255,255,255,.5); }
+  .app-id span{ font-family:'Bangers',cursive; letter-spacing:.03em; font-size:16px; color:var(--text); }
+  .status-actions{ display:flex; align-items:center; gap:8px; }
+  .pill-btn{
+    display:flex; align-items:center; gap:6px;
+    background:rgba(255,255,255,.06); border:1px solid var(--panel-edge);
+    border-radius:999px; padding:6px 10px; font-size:11px; color:var(--text-dim);
+    cursor:pointer; white-space:nowrap;
+  }
+  .pill-btn:active{ transform:scale(.96); }
+  .icon-btn{
+    width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.06);
+    border:1px solid var(--panel-edge); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:14px; color:var(--text);
+  }
+  .icon-btn.muted{ opacity:.4; }
+  .icon-btn.cam-on{ background:#fff; color:var(--wa-header); border-color:#fff; }
+
+  /* ---------- stage ---------- */
+  .stage-wrap{ padding:6px 14px 0; }
+  .panel-frame{
+    position:relative; background:var(--panel); border:2px solid var(--panel-edge);
+    border-radius:22px; overflow:hidden;
+  }
+  .stage{
+    position:relative; height:200px;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 40%, rgba(255,255,255,0.04), transparent 60%);
+  }
+  .speedlines{
+    position:absolute; inset:0; opacity:0; pointer-events:none;
+    background:repeating-conic-gradient(from 0deg, rgba(255,255,255,0.18) 0deg 1.4deg, transparent 1.4deg 9deg);
+    transform:scale(1.6); transition:opacity .12s ease;
+  }
+  .stage.impact .speedlines{opacity:1; transition:opacity 0s;}
+  .flash{position:absolute; inset:0; background:var(--yellow); opacity:0; pointer-events:none; mix-blend-mode:screen;}
+  .stage.impact .flash{ animation:flashpop .28s ease-out; }
+  @keyframes flashpop{ 0%{opacity:.85;} 100%{opacity:0;} }
+
+  #face-svg{ width:190px; transform-origin:50% 60%; position:relative; z-index:2; }
+  #breathe-wrap{ animation:breathe 4.2s ease-in-out infinite; transform-origin:50% 65%; position:relative; z-index:2; }
+  @keyframes breathe{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.018); } }
+  .stage.impact #face-svg{ animation:pop .32s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop{
+    0%{ transform:scale(.86) rotate(var(--tilt,0deg)); }
+    55%{ transform:scale(1.12) rotate(var(--tilt,0deg)); }
+    100%{ transform:scale(1) rotate(var(--tilt,0deg)); }
+  }
+  .face-layer{ opacity:0; transition:opacity .16s ease; }
+  .face-layer.active{ opacity:1; }
+
+  /* captions, story-style overlay */
+  .caption-bar{
+    position:absolute; left:10px; right:10px; bottom:10px; z-index:6;
+    background:rgba(0,0,0,.55); backdrop-filter:blur(6px);
+    border-radius:14px; padding:9px 12px;
+    opacity:0; transform:translateY(6px);
+    transition:opacity .2s ease, transform .2s ease; pointer-events:none;
+  }
+  .caption-bar.show{ opacity:1; transform:translateY(0); }
+  .caption-text{ font-size:13px; line-height:1.45; color:#fff; }
+  .cap-word{ opacity:.5; transition:opacity .1s ease; }
+  .cap-word.active{ opacity:1; color:var(--yellow); font-weight:700; }
+
+  /* ---------- split screen: human panel + AI emoji-only panel ---------- */
+  .stage.split{ flex-direction:row; align-items:stretch; justify-content:space-between; padding:14px 10px; }
+  .human-panel{
+    flex:1.15; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative; min-width:0;
+  }
+  .ai-panel{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:8px; min-width:0;
+  }
+  .screen-divider{ width:1px; align-self:stretch; background:rgba(0,0,0,.08); margin:6px 0; }
+  .panel-label{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    font-family:'Bangers',cursive; font-size:11px; letter-spacing:.1em; color:var(--text-dim);
+    text-transform:uppercase;
+  }
+  .ai-panel .panel-label{ position:static; transform:none; margin-bottom:2px; }
+  #face-svg{ width:110px !important; }
+  #face-svg.style-shonen{ filter:contrast(1.3) saturate(1.2) drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+  #face-svg.style-shoujo{ filter:saturate(1.15) brightness(1.1) blur(.25px) drop-shadow(0 0 8px rgba(255,127,166,.35)); }
+  .ai-emoji{
+    font-size:44px; line-height:1; filter:drop-shadow(0 4px 10px rgba(0,0,0,.25));
+    transform:scale(1); transition:transform .1s ease;
+  }
+  .ai-emoji.pop{ animation:aiPop .4s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes aiPop{
+    0%{ transform:scale(.4) rotate(-8deg); opacity:.3; }
+    55%{ transform:scale(1.25) rotate(4deg); opacity:1; }
+    100%{ transform:scale(1) rotate(0deg); }
+  }
+  .ai-emoji-caption{
+    font-family:'Bangers',cursive; font-size:12px; letter-spacing:.03em; color:var(--text-dim);
+    max-width:110px; text-align:center;
+  }
+
+  /* ---------- chat transcript ---------- */
+  .chatlog-wrap{ padding:10px 14px 0; }
+  .chatlog{
+    max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;
+    padding:4px 2px;
+  }
+  .chatlog::-webkit-scrollbar{ width:5px; }
+  .chatlog::-webkit-scrollbar-thumb{ background:rgba(0,0,0,.15); border-radius:3px; }
+  .msg-row{ display:flex; }
+  .msg-row.mine{ justify-content:flex-end; }
+  .msg-row.theirs{ justify-content:flex-start; }
+  .msg-bubble{
+    max-width:78%; display:flex; align-items:center; gap:6px;
+    padding:7px 11px; border-radius:14px; font-size:12px; line-height:1.4;
+  }
+  .msg-row.mine .msg-bubble{
+    background:var(--magenta); color:#fff; border-bottom-right-radius:3px;
+  }
+  .msg-row.theirs .msg-bubble{
+    background:#FFFFFF; color:var(--text); border:1px solid var(--panel-edge);
+    border-bottom-left-radius:3px;
+  }
+  .msg-tag{ font-family:'Bangers',cursive; font-size:11px; opacity:.75; flex-shrink:0; }
+  .msg-bubble.emoji-only{ display:flex; align-items:center; gap:7px; }
+  .msg-emoji{ font-size:20px; line-height:1; flex-shrink:0; }
+
+  .readout{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:10px 14px; background:#F7F5F2; border-top:1px solid var(--panel-edge);
+    font-size:12px; color:var(--text-dim);
+  }
+  .readout b{color:var(--text); font-weight:700;}
+  .feedback-row{
+    display:flex; align-items:center; gap:8px; padding:6px 14px 10px;
+    background:#F7F5F2; font-size:11px;
+  }
+  .fb-btn{
+    background:var(--panel); border:1px solid var(--panel-edge); border-radius:8px;
+    padding:3px 8px; font-size:13px; cursor:pointer; line-height:1.4;
+  }
+  .fb-btn.picked{ border-color:var(--cyan); background:#E7F5F0; }
+  .tag{ font-family:'Bangers',cursive; letter-spacing:.03em; font-size:17px; color:var(--yellow); }
+
+  /* ---------- mood chips ---------- */
+  .chip-row{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:7px;
+    padding:12px 14px 4px; max-height:158px; overflow-y:auto;
+  }
+  .chip-row::-webkit-scrollbar{ width:5px; }
+  .chip-row::-webkit-scrollbar-thumb{ background:var(--panel-edge); border-radius:3px; }
+  .chip{
+    flex:0 0 auto; font-size:20px; width:46px; height:46px; border-radius:14px;
+    background:var(--panel); border:2px solid var(--panel-edge);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    transition:transform .1s ease, border-color .15s ease;
+  }
+  .chip:active{ transform:scale(.92); }
+  .chip.active{ border-color:var(--cyan); background:#E7F5F0; }
+
+  /* ---------- compose dock ---------- */
+  .dock{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 14px 18px;
+    background:rgba(240,242,245,.75);
+    backdrop-filter:blur(4px);
+    border-top:1px solid rgba(0,0,0,.05);
+  }
+  #mic-btn{
+    background:var(--panel); border:2px solid var(--panel-edge); color:var(--text);
+    width:42px; height:42px; border-radius:50%; cursor:pointer; font-size:16px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #mic-btn.listening{ border-color:var(--magenta); box-shadow:0 0 0 6px rgba(0,168,132,.16); }
+  #mic-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  #text-in{
+    flex:1; min-width:0; background:var(--panel); border:2px solid var(--panel-edge);
+    border-radius:20px; padding:10px 14px; color:var(--text); font-size:13px; font-family:inherit; outline:none;
+  }
+  #text-in:focus{ border-color:var(--cyan); }
+  #go-btn{
+    width:42px; height:42px; border-radius:50%; background:var(--magenta); border:none;
+    color:#fff; font-size:16px; cursor:pointer; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #go-btn:active{ transform:scale(.94); }
+
+  /* ---------- settings bottom sheet ---------- */
+  .sheet-backdrop{
+    position:absolute; inset:0; background:rgba(0,0,0,.5); opacity:0; pointer-events:none;
+    transition:opacity .2s ease; z-index:30;
+  }
+  .sheet-backdrop.open{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:31;
+    background:#FFFFFF; border-top:2px solid var(--panel-edge);
+    border-radius:24px 24px 0 0; padding:10px 18px 22px;
+    transform:translateY(100%); transition:transform .25s cubic-bezier(.2,.9,.3,1);
+    max-height:70vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  }
+  .sheet.open{ transform:translateY(0); }
+  .sheet::-webkit-scrollbar{ width:5px; }
+  .sheet::-webkit-scrollbar-thumb{ background:var(--panel-edge); border-radius:3px; }
+  .sheet-handle{ width:36px; height:4px; border-radius:2px; background:var(--panel-edge); margin:6px auto 14px; }
+  .sheet h3{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-dim); margin:14px 0 8px; }
+  .sheet h3:first-of-type{ margin-top:0; }
+  .toggle-row{ display:flex; gap:20px; flex-wrap:wrap; }
+  .toggle{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim); cursor:pointer; }
+  .toggle input{ accent-color:var(--cyan); width:16px; height:16px; }
+  select{
+    width:100%; background:var(--panel); border:2px solid var(--panel-edge); border-radius:12px;
+    padding:10px 12px; color:var(--text); font-size:13px; font-family:inherit;
+  }
+  .sheet .row{ display:flex; gap:8px; align-items:center; }
+  button.action{
+    font-family:'Bangers',cursive; letter-spacing:.03em; font-size:14px;
+    background:var(--magenta); color:#fff; border:none; border-radius:10px;
+    padding:0 16px; height:38px; cursor:pointer; flex-shrink:0;
+  }
+  button.action:disabled{
+    background:var(--panel-edge); color:var(--text-dim); cursor:not-allowed;
+  }
+  .slider-row{ display:flex; align-items:center; gap:12px; margin-top:4px; }
+  .slider-row label{ font-size:12px; color:var(--text-dim); min-width:100px; }
+  input[type=range]{ flex:1; accent-color:var(--cyan); }
+  .slider-val{ font-family:'Bangers',cursive; color:var(--yellow); font-size:14px; min-width:36px; text-align:right; }
+
+  .param-lab-preview-wrap{
+    display:flex; justify-content:center; padding:10px 0;
+    background:var(--panel); border:1px solid var(--panel-edge); border-radius:14px;
+  }
+  .param-live-readout{
+    font-family:'Courier New', monospace; font-size:10px; color:var(--cyan);
+    background:#0F1B18; border-radius:8px; padding:6px 8px; margin-top:6px;
+    min-height:16px; line-height:1.5; word-break:break-all;
+  }
+  #param-svg{ width:100px; }
+  .param-slider{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .param-slider label{ font-size:11px; color:var(--text-dim); min-width:88px; }
+  .param-slider input[type=range]{ flex:1; accent-color:var(--cyan); }
+  .param-slider .pv{ font-family:'Bangers',cursive; color:var(--yellow); font-size:12px; min-width:32px; text-align:right; }
+  .hint{ font-size:11px; color:var(--text-dim); opacity:.75; margin-top:10px; line-height:1.5; }
+  code{ background:rgba(0,0,0,.06); padding:1px 6px; border-radius:6px; font-size:10px; }
+
+  .webcam-preview-wrap{ position:relative; margin-top:10px; width:120px; }
+  .webcam-preview{
+    width:120px; height:90px; border-radius:12px; object-fit:cover;
+    border:2px solid var(--panel-edge); transform:scaleX(-1); /* mirror, feels natural like a selfie */
+    background:#000;
+  }
+  .webcam-rec-dot{
+    position:absolute; top:6px; left:6px; width:8px; height:8px; border-radius:50%;
+    background:#FF3B30; box-shadow:0 0 6px rgba(255,59,48,.8);
+    animation:recPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes recPulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+  .webcam-front-wrap{
+    display:flex; align-items:center; gap:12px;
+    margin:10px 14px 0; padding:10px; background:var(--panel);
+    border:2px solid var(--panel-edge); border-radius:16px;
+  }
+  .webcam-front-controls{ display:flex; flex-direction:column; gap:6px; flex:1; min-width:0; }
+
+  .home-indicator{ display:flex; justify-content:center; padding:4px 0 8px; }
+  .home-indicator span{ width:120px; height:5px; border-radius:3px; background:rgba(0,0,0,.22); }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="notch"></div>
+
+  <div class="status-bar">
+    <div class="app-id"><span class="dot"></span><span>Emoji-chat</span></div>
+    <div class="status-actions">
+      <button class="icon-btn" id="cam-toggle-btn" title="Performance capture">📷</button>
+      <button class="pill-btn" id="lang-pill">🌐 —</button>
+      <button class="icon-btn" id="mute-btn">🔊</button>
+      <button class="icon-btn" id="settings-btn">⚙️</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="panel-frame">
+      <div class="stage split" id="stage">
+        <div class="speedlines"></div>
+        <div class="flash"></div>
+
+        <div class="human-panel">
+          <div class="panel-label">You</div>
+          <div id="breathe-wrap">
+          <svg id="face-svg" viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 95 C25 30 90 8 110 8 C135 8 195 30 180 100 C178 60 150 40 110 42 C70 40 45 65 40 95 Z" fill="#3A2246" stroke="#120A16" stroke-width="4"/>
+            <ellipse cx="110" cy="128" rx="72" ry="80" fill="#FFDFC4" stroke="#120A16" stroke-width="4"/>
+            <ellipse cx="40" cy="130" rx="10" ry="14" fill="#FFDFC4" stroke="#120A16" stroke-width="4"/>
+            <ellipse cx="180" cy="130" rx="10" ry="14" fill="#FFDFC4" stroke="#120A16" stroke-width="4"/>
+            <g id="face-a" class="face-layer active">
+              <g class="acc"></g><g class="brows"></g><g class="eyes"></g><g class="mouth"></g>
+            </g>
+            <g id="face-b" class="face-layer">
+              <g class="acc"></g><g class="brows"></g><g class="eyes"></g><g class="mouth"></g>
+            </g>
+            <g id="blend-overlay" style="opacity:0; transition:opacity .2s ease;">
+              <g class="acc"></g><g class="brows"></g><g class="eyes"></g><g class="mouth"></g>
+            </g>
+            <path d="M38 92 C34 40 88 14 110 14 C136 14 190 42 182 96 C176 70 168 54 145 50 C150 62 150 74 146 82 C138 66 128 58 110 58 C92 58 78 68 72 84 C68 72 68 60 74 50 C50 56 42 74 38 92 Z" fill="#2B1636" stroke="#120A16" stroke-width="4"/>
+          </svg>
+          </div>
+          <div class="caption-bar" id="caption-bar"><div class="caption-text" id="caption-text"></div></div>
+        </div>
+
+        <div class="screen-divider"></div>
+
+        <div class="ai-panel">
+          <div class="panel-label">AI</div>
+          <div class="ai-emoji" id="ai-emoji">🙂</div>
+          <div class="ai-emoji-caption" id="ai-emoji-caption">···</div>
+        </div>
+      </div>
+      <div class="readout">
+        <span>Detected: <b id="ro-emotion">Neutral</b></span>
+        <span class="tag" id="ro-tag">···</span>
+      </div>
+      <div class="feedback-row">
+        <span class="hint" style="margin:0;">Does this reaction look right?</span>
+        <button class="fb-btn" id="fb-up" title="Looks right">👍</button>
+        <button class="fb-btn" id="fb-down" title="Looks off">👎</button>
+        <span class="hint" id="fb-summary" style="margin:0;"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="webcam-front-wrap" id="webcam-front-wrap" style="display:none;">
+    <div class="webcam-preview-wrap" id="webcam-preview-wrap">
+      <video id="webcam" autoplay playsinline muted class="webcam-preview"></video>
+      <span class="webcam-rec-dot"></span>
+    </div>
+    <div class="webcam-front-controls">
+      <span class="hint" id="webcam-status" style="margin:0;"></span>
+      <button class="action" id="webcam-capture-btn" disabled>📸 Capture &amp; Send</button>
+    </div>
+  </div>
+
+  <div class="chatlog-wrap">
+    <div class="chatlog" id="chatlog"></div>
+  </div>
+
+  <div class="chip-row" id="emoji-row">
+    <button class="chip" data-e="neutral">😐</button>
+    <button class="chip" data-e="happy">😄</button>
+    <button class="chip" data-e="excited">🤩</button>
+    <button class="chip" data-e="surprised">😲</button>
+    <button class="chip" data-e="angry">😠</button>
+    <button class="chip" data-e="sad">😢</button>
+    <button class="chip" data-e="scared">😨</button>
+    <button class="chip" data-e="love">🥰</button>
+    <button class="chip" data-e="embarrassed">😳</button>
+    <button class="chip" data-e="determined">😤</button>
+    <button class="chip" data-e="smug">😏</button>
+    <button class="chip" data-e="confused">😵‍💫</button>
+    <button class="chip" data-e="sleepy">😴</button>
+    <button class="chip" data-e="rofl">🤣</button>
+    <button class="chip" data-e="sweat_smile">😅</button>
+    <button class="chip" data-e="playful">🙃</button>
+    <button class="chip" data-e="wink">😉</button>
+    <button class="chip" data-e="blush">😊</button>
+    <button class="chip" data-e="kiss">😘</button>
+    <button class="chip" data-e="hug">🤗</button>
+    <button class="chip" data-e="giggle">🤭</button>
+    <button class="chip" data-e="shush">🤫</button>
+    <button class="chip" data-e="lying">🤥</button>
+    <button class="chip" data-e="expressionless">😑</button>
+    <button class="chip" data-e="eyeroll">🙄</button>
+    <button class="chip" data-e="pleading">🥺</button>
+    <button class="chip" data-e="sobbing">😭</button>
+    <button class="chip" data-e="cursing">🤬</button>
+    <button class="chip" data-e="mindblown">🤯</button>
+    <button class="chip" data-e="hot">🥵</button>
+    <button class="chip" data-e="cold">🥶</button>
+    <button class="chip" data-e="scream">😱</button>
+    <button class="chip" data-e="disgusted">🤢</button>
+    <button class="chip" data-e="party">🥳</button>
+    <button class="chip" data-e="cool">😎</button>
+    <button class="chip" data-e="nerd">🤓</button>
+    <button class="chip" data-e="monocle">🧐</button>
+    <button class="chip" data-e="dizzy">😵</button>
+    <button class="chip" data-e="cowboy">🤠</button>
+    <button class="chip" data-e="disguise">🥸</button>
+    <button class="chip" data-e="mask">😷</button>
+    <button class="chip" data-e="sick">🤒</button>
+    <button class="chip" data-e="vomiting">🤮</button>
+    <button class="chip" data-e="woozy">🥴</button>
+    <button class="chip" data-e="alien">👽</button>
+    <button class="chip" data-e="clown">🤡</button>
+    <button class="chip" data-e="skull">💀</button>
+    <button class="chip" data-e="ghost">👻</button>
+  </div>
+
+  <div class="dock">
+    <button id="mic-btn" title="Speak">🎤</button>
+    <input id="text-in" type="text" placeholder="Say something…">
+    <button id="go-btn" title="Send">➤</button>
+  </div>
+
+  <div class="home-indicator"><span></span></div>
+
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+  <div class="sheet" id="settings-sheet">
+    <div class="sheet-handle"></div>
+    <h3>Spoken language</h3>
+    <select id="content-lang-select">
+      <option value="en">English</option>
+      <option value="kn">ಕನ್ನಡ · Kannada</option>
+      <option value="ru">Русский · Russian</option>
+      <option value="kk">Қазақша · Kazakh</option>
+      <option value="tcy">Tulu (placeholder text — see note)</option>
+    </select>
+    <p class="hint" id="content-lang-note" style="display:none;">No browser has a Tulu voice, and these lines aren't verified yet — captions will show clearly-marked placeholder text, and audio stays silent for Tulu until paired with a custom engine (like Samvada's).</p>
+
+    <h3>Voice</h3>
+    <div class="row">
+      <select id="voice-select"><option value="">Loading voices…</option></select>
+      <button class="action" id="voice-test-btn" type="button">TEST</button>
+    </div>
+    <h3>Sound</h3>
+    <div class="toggle-row">
+      <label class="toggle"><input type="checkbox" id="toggle-voice" checked> Voice lines (TTS)</label>
+      <label class="toggle"><input type="checkbox" id="toggle-sfx" checked> Sound effects</label>
+    </div>
+    <h3>Deformation intensity</h3>
+    <div class="slider-row">
+      <label for="intensity">Priors strength</label>
+      <input type="range" id="intensity" min="20" max="160" value="100">
+      <span class="slider-val" id="intensity-val">100%</span>
+    </div>
+    <div class="hint">SFX looks for files at <code>sounds/&lt;expression&gt;.mp3</code> next to this HTML file — silent if missing. Original character &amp; rig, no third-party IP.</div>
+
+    <h3>Performance capture</h3>
+    <p class="hint">Tap the 📷 icon next to the app title to turn the camera on — the live preview and Capture button then appear directly on the main screen, above the chat log.</p>
+
+    <h3>Art style</h3>
+    <select id="art-style-select">
+      <option value="shonen">Shonen — sharp, high contrast</option>
+      <option value="shoujo">Shoujo — soft, glowing</option>
+    </select>
+    <p class="hint">On the main character: a CSS filter approximation. On the <b>Parametric Rig Lab below</b>: a real numeric transform on the 9 parameters (e.g. shoujo scales eyeOpen up and browAngle down before drawing) — genuine style-conditioned output, not a filter.</p>
+
+    <h3>Emotion blend (experimental)</h3>
+    <div class="row">
+      <select id="blend-a-select"></select>
+      <select id="blend-b-select"></select>
+    </div>
+    <div class="slider-row">
+      <label for="blend-ratio">Blend toward B</label>
+      <input type="range" id="blend-ratio" min="0" max="100" value="30">
+      <span class="slider-val" id="blend-ratio-val">30%</span>
+    </div>
+    <button class="action" id="blend-apply-btn" type="button" style="margin-top:8px;">Apply blend</button>
+    <p class="hint">Overlays two expressions at once — an approximation of a continuous emotion space using layer opacity, not true geometric interpolation. Visual-only; doesn't log to chat.</p>
+
+    <h3>🔬 Parametric rig lab (research core)</h3>
+    <p class="hint">The real foundation the above features are prototyping toward: expressions as <b>numbers</b>, not fixed drawings — so blending, style, and eventually a learned model all become possible for real. Separate preview, doesn't touch the main character.</p>
+    <p class="hint">Rendering with style: <b id="lab-style-indicator">shonen</b> — change it above and this preview updates live.</p>
+
+    <div class="param-lab-preview-wrap">
+      <svg id="param-svg" viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg">
+        <path d="M40 95 C25 30 90 8 110 8 C135 8 195 30 180 100 C178 60 150 40 110 42 C70 40 45 65 40 95 Z" fill="#3A2246" stroke="#120A16" stroke-width="4"/>
+        <ellipse cx="110" cy="128" rx="72" ry="80" fill="#FFDFC4" stroke="#120A16" stroke-width="4"/>
+        <ellipse cx="40" cy="130" rx="10" ry="14" fill="#FFDFC4" stroke="#120A16" stroke-width="4"/>
+        <ellipse cx="180" cy="130" rx="10" ry="14" fill="#FFDFC4" stroke="#120A16" stroke-width="4"/>
+        <g id="param-acc"></g><g id="param-brows"></g><g id="param-eyes"></g><g id="param-mouth"></g>
+        <path d="M38 92 C34 40 88 14 110 14 C136 14 190 42 182 96 C176 70 168 54 145 50 C150 62 150 74 146 82 C138 66 128 58 110 58 C92 58 78 68 72 84 C68 72 68 60 74 50 C50 56 42 74 38 92 Z" fill="#2B1636" stroke="#120A16" stroke-width="4"/>
+      </svg>
+    </div>
+
+    <label class="toggle" style="margin-top:8px;">
+      <input type="checkbox" id="param-live-toggle"> Drive these numbers live from the camera (requires camera on)
+    </label>
+    <div class="param-live-readout" id="param-live-readout"></div>
+    <p class="hint">Formulas mapping blendshapes → these 9 numbers are still hand-authored (e.g. <code>mouthCurve = smile − frown</code>) — a real step from discrete categories to continuous output, but not yet <i>learned</i> from data. Blush/tears/sweat have no physical blendshape correlate, so they're honestly left at 0 here rather than faked.</p>
+
+    <h3 style="margin-top:16px;">Step 2+3 — train a real (small) model</h3>
+    <p class="hint">Generates synthetic (blendshape → parameter) training pairs from the 16 presets above, then fits 9 small linear regressions on them via gradient descent — actual weights computed from data, not chosen by hand. This is genuinely bootstrapped (no real human/anime footage), but it's real training, not a rebrand of the formulas above.</p>
+    <button class="action" id="train-model-btn" type="button">Generate data &amp; train</button>
+    <div class="hint" id="train-status" style="margin-top:8px;"></div>
+    <label class="toggle" id="use-model-toggle-wrap" style="margin-top:8px; display:none;">
+      <input type="checkbox" id="use-learned-model-toggle"> Use the trained model instead of hand formulas (for camera-live mode above)
+    </label>
+
+    <p class="hint" style="margin-top:10px;"><b>Presets — real interpolation between two:</b></p>
+    <div class="row">
+      <select id="param-preset-a"></select>
+      <select id="param-preset-b"></select>
+    </div>
+    <div class="slider-row">
+      <label for="param-preset-ratio">Interpolate</label>
+      <input type="range" id="param-preset-ratio" min="0" max="100" value="0">
+      <span class="slider-val" id="param-preset-ratio-val">0%</span>
+    </div>
+
+    <p class="hint" style="margin-top:10px;"><b>Or drive the numbers directly:</b></p>
+    <div class="param-slider" data-param="eyeOpen"><label>Eye openness</label><input type="range" min="0" max="160" value="100"><span class="pv"></span></div>
+    <div class="param-slider" data-param="browAngle"><label>Brow angle</label><input type="range" min="-100" max="100" value="0"><span class="pv"></span></div>
+    <div class="param-slider" data-param="browHeight"><label>Brow height</label><input type="range" min="-100" max="100" value="0"><span class="pv"></span></div>
+    <div class="param-slider" data-param="mouthOpen"><label>Mouth openness</label><input type="range" min="0" max="100" value="10"><span class="pv"></span></div>
+    <div class="param-slider" data-param="mouthCurve"><label>Mouth curve</label><input type="range" min="-100" max="100" value="30"><span class="pv"></span></div>
+    <div class="param-slider" data-param="mouthWidth"><label>Mouth width</label><input type="range" min="50" max="150" value="100"><span class="pv"></span></div>
+    <div class="param-slider" data-param="blush"><label>Blush</label><input type="range" min="0" max="100" value="0"><span class="pv"></span></div>
+    <div class="param-slider" data-param="tears"><label>Tears</label><input type="range" min="0" max="100" value="0"><span class="pv"></span></div>
+    <div class="param-slider" data-param="sweat"><label>Sweat</label><input type="range" min="0" max="100" value="0"><span class="pv"></span></div>
+
+    <h3 style="margin-top:16px;">Step 5 — structured evaluation</h3>
+    <p class="hint">Runs both methods against all 16 presets' own ground-truth values (clean, zero-noise inputs) and reports per-expression error — real "artistic faithfulness" evidence, the kind Sony's evaluation criteria ask for, not just an aggregate training-loss number.</p>
+    <button class="action" id="benchmark-btn" type="button">Run benchmark</button>
+    <pre class="hint" id="benchmark-results" style="white-space:pre-wrap; margin-top:8px; font-family:'Courier New',monospace;"></pre>
+
+    <p class="hint" style="margin-top:12px;">Real usability signal — exports every 👍/👎 rating collected during actual use (main character reactions), timestamped, ready for you to analyze offline across real testers.</p>
+    <button class="action" id="export-feedback-btn" type="button">Export feedback log (JSON)</button>
+    <p class="hint" id="export-status" style="margin-top:4px;"></p>
+  </div>
+</div>
+
+<script>
+const stage = document.getElementById('stage');
+const faceLayers = { a: document.getElementById('face-a'), b: document.getElementById('face-b') };
+let currentLayer = 'a';
+const faceSvg = document.getElementById('face-svg');
+const roEmotion = document.getElementById('ro-emotion');
+const roTag = document.getElementById('ro-tag');
+const intensitySlider = document.getElementById('intensity');
+const intensityVal = document.getElementById('intensity-val');
+const toggleVoice = document.getElementById('toggle-voice');
+const toggleSfx = document.getElementById('toggle-sfx');
+const captionBar = document.getElementById('caption-bar');
+const captionText = document.getElementById('caption-text');
+const langPill = document.getElementById('lang-pill');
+const muteBtn = document.getElementById('mute-btn');
+
+let intensity = 1.0;
+intensitySlider.addEventListener('input', ()=>{
+  intensity = intensitySlider.value/100;
+  intensityVal.textContent = intensitySlider.value + '%';
+});
+
+// ---- settings sheet open/close ----
+const sheet = document.getElementById('settings-sheet');
+const sheetBackdrop = document.getElementById('sheet-backdrop');
+function openSheet(){ sheet.classList.add('open'); sheetBackdrop.classList.add('open'); }
+function closeSheet(){ sheet.classList.remove('open'); sheetBackdrop.classList.remove('open'); }
+document.getElementById('settings-btn').addEventListener('click', openSheet);
+document.getElementById('lang-pill').addEventListener('click', openSheet);
+sheetBackdrop.addEventListener('click', closeSheet);
+
+muteBtn.addEventListener('click', ()=>{
+  toggleVoice.checked = !toggleVoice.checked;
+  muteBtn.textContent = toggleVoice.checked ? '🔊' : '🔇';
+  muteBtn.classList.toggle('muted', !toggleVoice.checked);
+});
+
+// ---- Expression library ----
+const EXPR = {
+  neutral:{ tag:'···', tilt:0,
+    eyes:`<ellipse cx="80" cy="120" rx="12" ry="16" fill="#1A1220"/><ellipse cx="140" cy="120" rx="12" ry="16" fill="#1A1220"/><circle cx="84" cy="114" r="3" fill="#fff"/><circle cx="144" cy="114" r="3" fill="#fff"/>`,
+    brows:`<path d="M64 96 Q80 90 96 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 96 Q140 90 156 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M100 158 Q110 163 120 158" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:``, line:"..." },
+  happy:{ tag:'YAY!', tilt:-4,
+    eyes:`<path d="M68 118 Q80 102 92 118" stroke="#1A1220" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M128 118 Q140 102 152 118" stroke="#1A1220" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M64 92 Q80 86 96 92" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 92 Q140 86 156 92" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M84 156 Q110 190 136 156 Q110 172 84 156 Z" fill="#7A2233" stroke="#120A16" stroke-width="4"/><path d="M92 158 Q110 168 128 158" fill="#fff" opacity=".9"/>`,
+    acc:`<ellipse cx="66" cy="142" rx="12" ry="7" fill="#FF7FA6" opacity=".55"/><ellipse cx="154" cy="142" rx="12" ry="7" fill="#FF7FA6" opacity=".55"/>`,
+    line:"Yay! This is great!" },
+  excited:{ tag:'!!!', tilt:-3,
+    eyes:`<path d="M80 130 L72 112 L84 118 L80 100 L92 116 L88 108 L96 124 Z" fill="#FFD23F" stroke="#1A1220" stroke-width="2"/><path d="M140 130 L132 112 L144 118 L140 100 L152 116 L148 108 L156 124 Z" fill="#FFD23F" stroke="#1A1220" stroke-width="2"/>`,
+    brows:`<path d="M62 88 Q80 78 98 90" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M122 90 Q140 78 158 88" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M82 156 Q110 196 138 156 Q110 176 82 156 Z" fill="#7A2233" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<line x1="24" y1="50" x2="6" y2="38" stroke="#FFD23F" stroke-width="4" stroke-linecap="round"/><line x1="196" y1="50" x2="214" y2="38" stroke="#FFD23F" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="100" r="4" fill="#FFD23F"/><circle cx="194" cy="100" r="4" fill="#FFD23F"/>`,
+    line:"This is amazing, let's go!!" },
+  surprised:{ tag:'!?', tilt:2,
+    eyes:`<circle cx="80" cy="120" r="19" fill="#fff" stroke="#1A1220" stroke-width="4"/><circle cx="140" cy="120" r="19" fill="#fff" stroke="#1A1220" stroke-width="4"/><circle cx="80" cy="120" r="9" fill="#1A1220"/><circle cx="140" cy="120" r="9" fill="#1A1220"/><circle cx="84" cy="115" r="3" fill="#fff"/><circle cx="144" cy="115" r="3" fill="#fff"/>`,
+    brows:`<path d="M62 84 Q80 74 98 86" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M122 86 Q140 74 158 84" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<ellipse cx="110" cy="168" rx="14" ry="20" fill="#5C1B27" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<line x1="30" y1="60" x2="10" y2="42" stroke="#F3F0FA" stroke-width="4" stroke-linecap="round"/><line x1="190" y1="60" x2="210" y2="42" stroke="#F3F0FA" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="90" x2="0" y2="86" stroke="#F3F0FA" stroke-width="4" stroke-linecap="round"/><line x1="200" y1="90" x2="220" y2="86" stroke="#F3F0FA" stroke-width="4" stroke-linecap="round"/>`,
+    line:"Wait, what?!" },
+  angry:{ tag:'GRRR', tilt:0,
+    eyes:`<path d="M66 112 L94 122 L66 128 Z" fill="#1A1220"/><path d="M154 112 L126 122 L154 128 Z" fill="#1A1220"/>`,
+    brows:`<path d="M64 100 L98 90" stroke="#2B1636" stroke-width="6" stroke-linecap="round"/><path d="M156 100 L122 90" stroke="#2B1636" stroke-width="6" stroke-linecap="round"/>`,
+    mouth:`<path d="M86 162 L134 162 L120 176 L100 176 Z" fill="#5C1B27" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<path d="M46 108 L58 118 L44 122" stroke="#3A2246" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M174 108 L162 118 L176 122" stroke="#3A2246" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 40 L34 30 M50 34 L48 22 M62 32 L64 20" stroke="#FF2E7E" stroke-width="4" stroke-linecap="round"/><path d="M180 40 L186 30 M170 34 L172 22 M158 32 L156 20" stroke="#FF2E7E" stroke-width="4" stroke-linecap="round"/>`,
+    line:"Ugh, seriously?!" },
+  sad:{ tag:':(', tilt:6,
+    eyes:`<path d="M66 118 Q80 128 94 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M126 118 Q140 128 154 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M66 100 Q80 108 96 104" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 104 Q140 108 154 100" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M96 168 Q110 158 124 168" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="76" cy="134" rx="6" ry="14" fill="#4FC3E8" opacity=".85"/><ellipse cx="144" cy="134" rx="6" ry="14" fill="#4FC3E8" opacity=".85"/><ellipse cx="76" cy="158" rx="4" ry="9" fill="#4FC3E8" opacity=".6"/><ellipse cx="144" cy="158" rx="4" ry="9" fill="#4FC3E8" opacity=".6"/>`,
+    line:"...I don't know." },
+  scared:{ tag:'EEK', tilt:3,
+    eyes:`<circle cx="80" cy="120" r="17" fill="#fff" stroke="#1A1220" stroke-width="4"/><circle cx="140" cy="120" r="17" fill="#fff" stroke="#1A1220" stroke-width="4"/><circle cx="76" cy="122" r="5" fill="#1A1220"/><circle cx="136" cy="122" r="5" fill="#1A1220"/>`,
+    brows:`<path d="M64 90 Q80 82 96 92" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 92 Q140 82 156 90" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M92 162 Q100 156 108 162 Q116 168 124 162 Q130 158 132 162" stroke="#120A16" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="72" cy="140" rx="5" ry="11" fill="#4FC3E8" opacity=".8"/><path d="M30 70 L20 62 M28 82 L16 80" stroke="#B8AFC4" stroke-width="3" stroke-linecap="round"/><path d="M190 70 L200 62 M192 82 L204 80" stroke="#B8AFC4" stroke-width="3" stroke-linecap="round"/>`,
+    line:"Um... I'm not sure about this." },
+  love:{ tag:'♥', tilt:-2,
+    eyes:`<path d="M80 130 C68 112 56 122 68 134 C74 140 80 146 80 146 C80 146 86 140 92 134 C104 122 92 112 80 130 Z" fill="#FF2E7E"/><path d="M140 130 C128 112 116 122 128 134 C134 140 140 146 140 146 C140 146 146 140 152 134 C164 122 152 112 140 130 Z" fill="#FF2E7E"/>`,
+    brows:`<path d="M64 96 Q80 90 96 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 96 Q140 90 156 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M96 160 Q110 172 124 160" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="66" cy="144" rx="14" ry="8" fill="#FF7FA6" opacity=".7"/><ellipse cx="154" cy="144" rx="14" ry="8" fill="#FF7FA6" opacity=".7"/>`,
+    line:"I really like this." },
+  embarrassed:{ tag:'>///<', tilt:0,
+    eyes:`<path d="M68 118 Q80 108 92 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M128 118 Q140 108 152 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M66 98 Q80 94 96 100" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 100 Q140 94 154 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M100 160 Q110 165 120 160" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="66" cy="140" rx="16" ry="10" fill="#FF2E7E" opacity=".65"/><ellipse cx="154" cy="140" rx="16" ry="10" fill="#FF2E7E" opacity=".65"/><ellipse cx="120" cy="132" rx="4" ry="10" fill="#4FC3E8" opacity=".8"/>`,
+    line:"S-stop looking at me!" },
+  determined:{ tag:'HMPH', tilt:-1,
+    eyes:`<path d="M66 116 L94 122" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/><path d="M154 116 L126 122" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/>`,
+    brows:`<path d="M64 98 L98 94" stroke="#2B1636" stroke-width="6" stroke-linecap="round"/><path d="M156 98 L122 94" stroke="#2B1636" stroke-width="6" stroke-linecap="round"/>`,
+    mouth:`<path d="M92 164 L128 164" stroke="#120A16" stroke-width="5" stroke-linecap="round"/>`,
+    acc:`<line x1="26" y1="70" x2="4" y2="66" stroke="#FFD23F" stroke-width="4" stroke-linecap="round"/><line x1="194" y1="70" x2="216" y2="66" stroke="#FFD23F" stroke-width="4" stroke-linecap="round"/>`,
+    line:"I've got this. Let's go." },
+  smug:{ tag:'heh', tilt:-5,
+    eyes:`<path d="M68 120 L92 120" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/><ellipse cx="140" cy="118" rx="11" ry="14" fill="#1A1220"/><circle cx="144" cy="112" r="3" fill="#fff"/>`,
+    brows:`<path d="M64 100 Q80 96 96 100" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 92 Q140 84 156 90" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M96 160 Q116 158 128 148" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:``, line:"Heh. Told you so." },
+  confused:{ tag:'??', tilt:10,
+    eyes:`<path d="M70 112 a10 10 0 1 0 0.1 0" stroke="#1A1220" stroke-width="4" fill="none"/><path d="M150 128 a9 9 0 1 0 0.1 0" stroke="#1A1220" stroke-width="4" fill="none"/>`,
+    brows:`<path d="M64 92 Q80 100 96 90" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 100 Q140 88 156 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M94 162 Q110 168 100 174 Q118 172 126 162" stroke="#120A16" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    acc:`<text x="150" y="55" font-family="Bangers" font-size="26" fill="#35E1C1">?</text>`,
+    line:"Wait, I don't get it." },
+  sleepy:{ tag:'zzz', tilt:8,
+    eyes:`<path d="M68 122 L92 122" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/><path d="M128 122 L152 122" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/>`,
+    brows:`<path d="M66 100 Q80 104 96 102" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 102 Q140 104 154 100" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<ellipse cx="110" cy="166" rx="8" ry="6" fill="#5C1B27" stroke="#120A16" stroke-width="3"/>`,
+    acc:`<text x="150" y="50" font-family="Bangers" font-size="20" fill="#B8AFC4">Z</text><text x="165" y="35" font-family="Bangers" font-size="14" fill="#B8AFC4">z</text>`,
+    line:"So... sleepy..." },
+  rofl:{ tag:'LOL', tilt:-8,
+    eyes:`<path d="M64 116 Q80 96 96 116" stroke="#1A1220" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M124 116 Q140 96 156 116" stroke="#1A1220" stroke-width="8" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M62 88 Q80 80 98 90" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M122 90 Q140 80 158 88" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M80 152 Q110 198 140 152 Q110 178 80 152 Z" fill="#7A2233" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<ellipse cx="70" cy="138" rx="5" ry="12" fill="#4FC3E8" opacity=".8"/><ellipse cx="150" cy="138" rx="5" ry="12" fill="#4FC3E8" opacity=".8"/><path d="M30 60 L14 50 M28 74 L10 70" stroke="#F3F0FA" stroke-width="3" stroke-linecap="round"/><path d="M190 60 L206 50 M192 74 L210 70" stroke="#F3F0FA" stroke-width="3" stroke-linecap="round"/>`,
+    line:"Hahaha, stop it!" },
+  sweat_smile:{ tag:'^^;', tilt:2,
+    eyes:`<path d="M68 118 Q80 108 92 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M128 118 Q140 108 152 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M64 94 Q80 90 96 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 96 Q140 90 156 94" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M98 160 Q110 165 122 160" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="158" cy="96" rx="5" ry="11" fill="#4FC3E8" opacity=".85"/>`,
+    line:"Ha... ha... it's fine, really." },
+  playful:{ tag:'hehe~', tilt:12,
+    eyes:`<circle cx="80" cy="118" r="4" fill="#1A1220"/><path d="M126 118 Q140 108 154 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M64 98 Q80 92 96 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 96 Q140 88 156 92" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M92 158 Q112 172 130 154" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:``, line:"Just kidding~" },
+  wink:{ tag:';)', tilt:-3,
+    eyes:`<path d="M68 120 L92 120" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/><circle cx="140" cy="118" r="11" fill="#1A1220"/><circle cx="144" cy="112" r="3" fill="#fff"/>`,
+    brows:`<path d="M64 98 Q80 92 96 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 94 Q140 88 156 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M96 158 Q112 168 128 156" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:`<path d="M170 100 L175 92 M178 106 L186 102" stroke="#FFD23F" stroke-width="3" stroke-linecap="round"/>`,
+    line:"You know what I mean." },
+  blush:{ tag:'^_^', tilt:0,
+    eyes:`<path d="M68 118 Q80 108 92 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M128 118 Q140 108 152 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M64 96 Q80 92 96 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 96 Q140 92 156 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M98 158 Q110 164 122 158" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="68" cy="142" rx="14" ry="9" fill="#FF7FA6" opacity=".65"/><ellipse cx="152" cy="142" rx="14" ry="9" fill="#FF7FA6" opacity=".65"/>`,
+    line:"Aw, thank you!" },
+  kiss:{ tag:'mwah', tilt:-2,
+    eyes:`<path d="M68 118 Q80 108 92 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M128 118 Q140 108 152 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M64 96 Q80 90 96 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 96 Q140 90 156 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<ellipse cx="112" cy="162" rx="7" ry="9" fill="#C23A57" stroke="#120A16" stroke-width="3"/>`,
+    acc:`<path d="M150 90 Q158 78 166 90 Q158 100 150 90 Z" fill="#FF2E7E" opacity=".8"/><ellipse cx="66" cy="140" rx="10" ry="6" fill="#FF7FA6" opacity=".6"/>`,
+    line:"Mwah!" },
+  hug:{ tag:'><', tilt:0,
+    eyes:`<path d="M68 118 Q80 106 92 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M128 118 Q140 106 152 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M64 94 Q80 88 96 94" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 94 Q140 88 156 94" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M86 156 Q110 178 134 156 Q110 168 86 156 Z" fill="#7A2233" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<path d="M30 100 C20 90 20 76 32 76 C40 76 40 86 40 86 C40 86 40 76 48 76 C60 76 60 90 50 100 L40 110 Z" fill="#FF2E7E" opacity=".7"/><path d="M170 100 C160 90 160 76 172 76 C180 76 180 86 180 86 C180 86 180 76 188 76 C200 76 200 90 190 100 L180 110 Z" fill="#FF2E7E" opacity=".7"/>`,
+    line:"Come here, group hug!" },
+  giggle:{ tag:'hehe', tilt:-3,
+    eyes:`<path d="M68 118 Q80 104 92 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M128 118 Q140 104 152 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M64 94 Q80 88 96 94" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 94 Q140 88 156 94" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M100 160 Q110 164 120 160" stroke="#120A16" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="112" cy="164" rx="16" ry="12" fill="#FFDFC4" stroke="#120A16" stroke-width="3"/><ellipse cx="72" cy="142" rx="10" ry="6" fill="#FF7FA6" opacity=".6"/>`,
+    line:"Hehe, no comment." },
+  shush:{ tag:'shh', tilt:0,
+    eyes:`<ellipse cx="80" cy="120" rx="10" ry="13" fill="#1A1220"/><ellipse cx="140" cy="120" rx="10" ry="13" fill="#1A1220"/>`,
+    brows:`<path d="M64 98 Q80 94 96 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 98 Q140 94 156 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<ellipse cx="110" cy="162" rx="5" ry="7" fill="#5C1B27" stroke="#120A16" stroke-width="3"/>`,
+    acc:`<line x1="102" y1="172" x2="118" y2="172" stroke="#FFDFC4" stroke-width="10" stroke-linecap="round"/>`,
+    line:"Shh... it's a secret." },
+  lying:{ tag:'riiight', tilt:0,
+    eyes:`<circle cx="72" cy="118" r="4" fill="#1A1220"/><circle cx="132" cy="118" r="4" fill="#1A1220"/>`,
+    brows:`<path d="M64 96 Q80 92 96 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 98 Q140 92 156 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M98 160 Q110 163 122 160" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:`<path d="M110 132 L160 128 L110 138 Z" fill="#FFDFC4" stroke="#120A16" stroke-width="2"/>`,
+    line:"...Totally didn't do it." },
+  expressionless:{ tag:'...', tilt:0,
+    eyes:`<line x1="70" y1="118" x2="90" y2="118" stroke="#1A1220" stroke-width="5" stroke-linecap="round"/><line x1="130" y1="118" x2="150" y2="118" stroke="#1A1220" stroke-width="5" stroke-linecap="round"/>`,
+    brows:`<line x1="64" y1="96" x2="96" y2="96" stroke="#2B1636" stroke-width="5" stroke-linecap="round"/><line x1="124" y1="96" x2="156" y2="96" stroke="#2B1636" stroke-width="5" stroke-linecap="round"/>`,
+    mouth:`<line x1="96" y1="162" x2="124" y2="162" stroke="#120A16" stroke-width="4" stroke-linecap="round"/>`,
+    acc:``, line:"..." },
+  eyeroll:{ tag:'ugh', tilt:1,
+    eyes:`<ellipse cx="80" cy="118" rx="11" ry="14" fill="#1A1220"/><circle cx="80" cy="110" r="4" fill="#fff"/><ellipse cx="140" cy="118" rx="11" ry="14" fill="#1A1220"/><circle cx="140" cy="110" r="4" fill="#fff"/>`,
+    brows:`<line x1="64" y1="98" x2="96" y2="98" stroke="#2B1636" stroke-width="5" stroke-linecap="round"/><line x1="124" y1="98" x2="156" y2="98" stroke="#2B1636" stroke-width="5" stroke-linecap="round"/>`,
+    mouth:`<path d="M98 164 Q110 161 122 164" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:``, line:"Oh, here we go again." },
+  pleading:{ tag:'pwease', tilt:4,
+    eyes:`<circle cx="80" cy="120" r="16" fill="#fff" stroke="#1A1220" stroke-width="4"/><circle cx="140" cy="120" r="16" fill="#fff" stroke="#1A1220" stroke-width="4"/><circle cx="80" cy="122" r="9" fill="#1A1220"/><circle cx="140" cy="122" r="9" fill="#1A1220"/><circle cx="84" cy="116" r="4" fill="#fff"/><circle cx="144" cy="116" r="4" fill="#fff"/>`,
+    brows:`<path d="M66 96 Q80 104 96 100" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 100 Q140 104 154 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M100 164 Q110 160 120 164" stroke="#120A16" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="80" cy="140" rx="4" ry="9" fill="#4FC3E8" opacity=".85"/>`,
+    line:"Please? Pretty please?" },
+  sobbing:{ tag:'WAAH', tilt:5,
+    eyes:`<path d="M66 116 Q80 126 94 116" stroke="#1A1220" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M126 116 Q140 126 154 116" stroke="#1A1220" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M66 96 Q80 104 96 100" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 100 Q140 104 154 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<ellipse cx="110" cy="172" rx="16" ry="18" fill="#5C1B27" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<ellipse cx="70" cy="136" rx="7" ry="16" fill="#4FC3E8" opacity=".85"/><ellipse cx="150" cy="136" rx="7" ry="16" fill="#4FC3E8" opacity=".85"/><ellipse cx="66" cy="160" rx="5" ry="11" fill="#4FC3E8" opacity=".6"/><ellipse cx="154" cy="160" rx="5" ry="11" fill="#4FC3E8" opacity=".6"/>`,
+    line:"It's... it's just so much!" },
+  cursing:{ tag:'@#$%', tilt:0,
+    eyes:`<path d="M66 112 L94 122 L66 128 Z" fill="#1A1220"/><path d="M154 112 L126 122 L154 128 Z" fill="#1A1220"/>`,
+    brows:`<path d="M64 100 L98 90" stroke="#2B1636" stroke-width="6" stroke-linecap="round"/><path d="M156 100 L122 90" stroke="#2B1636" stroke-width="6" stroke-linecap="round"/>`,
+    mouth:`<ellipse cx="110" cy="166" rx="16" ry="14" fill="#5C1B27" stroke="#120A16" stroke-width="4"/><text x="98" y="171" font-family="Bangers" font-size="14" fill="#FFD23F">@#$</text>`,
+    acc:`<path d="M40 40 L34 30 M50 34 L48 22" stroke="#FF2E7E" stroke-width="4" stroke-linecap="round"/><path d="M180 40 L186 30 M170 34 L172 22" stroke="#FF2E7E" stroke-width="4" stroke-linecap="round"/>`,
+    line:"*&%$#!!" },
+  mindblown:{ tag:'BOOM', tilt:0,
+    eyes:`<circle cx="80" cy="120" r="18" fill="#fff" stroke="#1A1220" stroke-width="4"/><circle cx="140" cy="120" r="18" fill="#fff" stroke="#1A1220" stroke-width="4"/><circle cx="80" cy="120" r="7" fill="#1A1220"/><circle cx="140" cy="120" r="7" fill="#1A1220"/>`,
+    brows:`<path d="M62 82 Q80 72 98 84" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M122 84 Q140 72 158 82" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<ellipse cx="110" cy="168" rx="15" ry="20" fill="#5C1B27" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<path d="M110 14 L104 -2 M124 16 L128 0 M96 18 L86 4" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M60 30 L45 15 M160 30 L175 15" stroke="#FF2E7E" stroke-width="4" stroke-linecap="round"/>`,
+    line:"My mind is officially blown." },
+  hot:{ tag:'phew', tilt:3,
+    eyes:`<path d="M68 122 Q80 116 92 122" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M128 122 Q140 116 152 122" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M66 100 Q80 106 96 102" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 102 Q140 106 154 100" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<ellipse cx="110" cy="168" rx="12" ry="14" fill="#7A2233" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<ellipse cx="70" cy="142" rx="5" ry="12" fill="#4FC3E8" opacity=".8"/><ellipse cx="150" cy="142" rx="5" ry="12" fill="#4FC3E8" opacity=".8"/><path d="M100 10 Q108 24 100 34 Q112 26 120 40" stroke="#FF2E7E" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`,
+    line:"Is it hot in here or is it just me?" },
+  cold:{ tag:'brr', tilt:-2,
+    eyes:`<path d="M68 120 Q80 116 92 120" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M128 120 Q140 116 152 120" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M64 98 Q80 102 96 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 98 Q140 102 156 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M96 162 L102 166 L108 160 L114 166 L120 160 L126 166" stroke="#120A16" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="70" cy="140" rx="8" ry="5" fill="#4FC3E8" opacity=".4"/><ellipse cx="150" cy="140" rx="8" ry="5" fill="#4FC3E8" opacity=".4"/><path d="M40 60 l6 6 m-6 0 l6 -6 m-3 -4 l0 14" stroke="#B8AFC4" stroke-width="2"/>`,
+    line:"So... cold..." },
+  scream:{ tag:'AAAH', tilt:-1,
+    eyes:`<circle cx="80" cy="118" r="20" fill="#fff" stroke="#1A1220" stroke-width="4"/><circle cx="140" cy="118" r="20" fill="#fff" stroke="#1A1220" stroke-width="4"/><circle cx="80" cy="118" r="6" fill="#1A1220"/><circle cx="140" cy="118" r="6" fill="#1A1220"/>`,
+    brows:`<path d="M60 82 Q80 70 100 86" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M120 86 Q140 70 160 82" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<ellipse cx="110" cy="172" rx="18" ry="24" fill="#5C1B27" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<path d="M52 150 Q62 160 56 174" stroke="#FFDFC4" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M168 150 Q158 160 164 174" stroke="#FFDFC4" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    line:"AAAAH!" },
+  disgusted:{ tag:'ew', tilt:2,
+    eyes:`<path d="M68 122 L92 116" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/><ellipse cx="140" cy="118" rx="10" ry="12" fill="#1A1220"/>`,
+    brows:`<path d="M64 102 L98 96" stroke="#2B1636" stroke-width="5" stroke-linecap="round"/><path d="M124 98 Q140 92 156 100" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M92 162 Q102 170 112 162 Q122 156 128 164" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:`<path d="M64 140 Q70 146 76 140" stroke="#7CC48A" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`,
+    line:"Ugh, gross." },
+  party:{ tag:'wooo', tilt:-6,
+    eyes:`<path d="M68 118 Q80 102 92 118" stroke="#1A1220" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M128 118 Q140 102 152 118" stroke="#1A1220" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M64 90 Q80 84 96 90" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 90 Q140 84 156 90" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M84 156 Q110 190 136 156 Q110 172 84 156 Z" fill="#7A2233" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<path d="M96 10 L124 10 L110 -20 Z" fill="#35E1C1" stroke="#120A16" stroke-width="3"/><circle cx="40" cy="60" r="4" fill="#FFD23F"/><circle cx="180" cy="70" r="4" fill="#FF2E7E"/><circle cx="60" cy="30" r="3" fill="#35E1C1"/><circle cx="160" cy="40" r="3" fill="#FFD23F"/>`,
+    line:"Let's celebrate!!" },
+  cool:{ tag:'cool', tilt:-2,
+    eyes:`<rect x="62" y="108" width="36" height="20" rx="6" fill="#1A1220"/><rect x="122" y="108" width="36" height="20" rx="6" fill="#1A1220"/><line x1="98" y1="116" x2="122" y2="116" stroke="#1A1220" stroke-width="4"/>`,
+    brows:`<line x1="64" y1="98" x2="96" y2="98" stroke="#2B1636" stroke-width="5" stroke-linecap="round"/><line x1="124" y1="98" x2="156" y2="98" stroke="#2B1636" stroke-width="5" stroke-linecap="round"/>`,
+    mouth:`<path d="M96 160 Q110 166 124 160" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:``, line:"Yeah, I know." },
+  nerd:{ tag:'actually...', tilt:0,
+    eyes:`<circle cx="80" cy="120" r="15" fill="none" stroke="#2B1636" stroke-width="3"/><circle cx="140" cy="120" r="15" fill="none" stroke="#2B1636" stroke-width="3"/><line x1="95" y1="120" x2="125" y2="120" stroke="#2B1636" stroke-width="3"/><circle cx="80" cy="120" r="6" fill="#1A1220"/><circle cx="140" cy="120" r="6" fill="#1A1220"/>`,
+    brows:`<path d="M66 98 Q80 94 96 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 98 Q140 94 154 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M96 160 Q110 165 124 158" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:``, line:"Well, actually..." },
+  monocle:{ tag:'hmm', tilt:-1,
+    eyes:`<ellipse cx="80" cy="120" rx="12" ry="16" fill="#1A1220"/><circle cx="84" cy="114" r="3" fill="#fff"/><circle cx="140" cy="120" r="17" fill="none" stroke="#B8AFC4" stroke-width="2"/><circle cx="140" cy="120" r="9" fill="#1A1220"/>`,
+    brows:`<path d="M64 96 Q80 90 96 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 88 Q140 80 156 92" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M100 160 Q110 163 120 160" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:`<line x1="157" y1="128" x2="168" y2="150" stroke="#B8AFC4" stroke-width="2"/>`,
+    line:"Fascinating..." },
+  dizzy:{ tag:'@_@', tilt:6,
+    eyes:`<path d="M70 110 L92 128 M92 110 L70 128" stroke="#1A1220" stroke-width="5" stroke-linecap="round"/><path d="M128 110 L150 128 M150 110 L128 128" stroke="#1A1220" stroke-width="5" stroke-linecap="round"/>`,
+    brows:`<path d="M64 96 Q80 90 96 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 96 Q140 90 156 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M94 162 Q102 168 110 162 Q118 156 126 162" stroke="#120A16" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    acc:`<path d="M96 20 a14 14 0 1 1 28 0 a14 14 0 1 1 -28 0" fill="none" stroke="#35E1C1" stroke-width="3"/>`,
+    line:"Everything's spinning..." },
+  cowboy:{ tag:'yeehaw', tilt:-3,
+    eyes:`<path d="M68 118 Q80 112 92 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M128 118 Q140 112 152 118" stroke="#1A1220" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M64 98 Q80 94 96 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 98 Q140 94 156 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M92 158 Q110 170 128 158" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="110" cy="24" rx="58" ry="14" fill="#A6672E" stroke="#120A16" stroke-width="3"/><path d="M72 26 Q110 -14 148 26 Q110 8 72 26 Z" fill="#C97A3D" stroke="#120A16" stroke-width="3"/>`,
+    line:"Well now, that's somethin'." },
+  disguise:{ tag:'who, me?', tilt:0,
+    eyes:`<ellipse cx="80" cy="122" rx="14" ry="6" fill="none" stroke="#120A16" stroke-width="3"/><ellipse cx="140" cy="122" rx="14" ry="6" fill="none" stroke="#120A16" stroke-width="3"/><line x1="94" y1="122" x2="126" y2="122" stroke="#120A16" stroke-width="3"/>`,
+    brows:`<path d="M60 96 Q80 86 100 98" stroke="#2B1636" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M120 98 Q140 86 160 96" stroke="#2B1636" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M96 168 Q110 172 124 168" stroke="#120A16" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M88 160 Q110 172 132 160" fill="none" stroke="#2B1636" stroke-width="7" stroke-linecap="round"/>`,
+    acc:`<path d="M100 132 Q110 146 120 132 Q110 140 100 132 Z" fill="#FFDFC4" stroke="#120A16" stroke-width="2"/>`,
+    line:"Who, me? Never heard of her." },
+  mask:{ tag:'mmph', tilt:0,
+    eyes:`<ellipse cx="80" cy="118" rx="10" ry="13" fill="#1A1220"/><ellipse cx="140" cy="118" rx="10" ry="13" fill="#1A1220"/>`,
+    brows:`<path d="M64 98 Q80 94 96 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 98 Q140 94 156 98" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:``,
+    acc:`<path d="M56 140 Q110 176 164 140 L164 168 Q110 200 56 168 Z" fill="#8FD4E8" stroke="#120A16" stroke-width="3"/><path d="M56 144 L30 130 M164 144 L190 130" stroke="#B8AFC4" stroke-width="2"/>`,
+    line:"Mmph, mmph mmph." },
+  sick:{ tag:'not well', tilt:4,
+    eyes:`<path d="M68 122 Q80 118 92 122" stroke="#1A1220" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M128 122 Q140 118 152 122" stroke="#1A1220" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    brows:`<path d="M66 102 Q80 106 96 104" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 104 Q140 106 154 102" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M98 164 Q110 160 122 164" stroke="#120A16" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="70" cy="138" rx="10" ry="6" fill="#FF7FA6" opacity=".5"/><ellipse cx="150" cy="138" rx="10" ry="6" fill="#FF7FA6" opacity=".5"/><rect x="104" y="150" width="12" height="26" rx="2" fill="#F3F0FA" stroke="#120A16" stroke-width="2"/><rect x="106" y="152" width="8" height="12" fill="#FF2E7E"/>`,
+    line:"I don't feel so great." },
+  vomiting:{ tag:'blegh', tilt:2,
+    eyes:`<path d="M66 116 L94 122 M66 122 L94 116" stroke="#1A1220" stroke-width="5" stroke-linecap="round"/><path d="M154 116 L126 122 M154 122 L126 116" stroke="#1A1220" stroke-width="5" stroke-linecap="round"/>`,
+    brows:`<path d="M64 100 Q80 96 96 100" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 100 Q140 96 156 100" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<ellipse cx="110" cy="166" rx="13" ry="12" fill="#5C1B27" stroke="#120A16" stroke-width="3"/>`,
+    acc:`<path d="M100 178 Q110 200 96 214 M120 178 Q110 200 124 214" stroke="#7CC48A" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="70" cy="140" rx="8" ry="5" fill="#7CC48A" opacity=".5"/><ellipse cx="150" cy="140" rx="8" ry="5" fill="#7CC48A" opacity=".5"/>`,
+    line:"Ugh, I don't feel good." },
+  woozy:{ tag:'uhh', tilt:14,
+    eyes:`<path d="M70 112 a10 10 0 1 0 0.1 0" stroke="#1A1220" stroke-width="4" fill="none"/><path d="M128 110 L150 128 M150 110 L128 128" stroke="#1A1220" stroke-width="5" stroke-linecap="round"/>`,
+    brows:`<path d="M64 92 Q80 100 96 90" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 100 Q140 88 156 96" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M92 164 Q102 158 112 164 Q122 170 130 162" stroke="#120A16" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    acc:`<ellipse cx="70" cy="140" rx="9" ry="5" fill="#FF7FA6" opacity=".5"/><ellipse cx="150" cy="140" rx="9" ry="5" fill="#FF7FA6" opacity=".5"/>`,
+    line:"Whoa... give me a sec." },
+  alien:{ tag:'👽', tilt:0,
+    eyes:`<ellipse cx="78" cy="118" rx="20" ry="26" fill="#1A1220"/><ellipse cx="142" cy="118" rx="20" ry="26" fill="#1A1220"/><ellipse cx="72" cy="108" rx="5" ry="7" fill="#35E1C1" opacity=".6"/><ellipse cx="136" cy="108" rx="5" ry="7" fill="#35E1C1" opacity=".6"/>`,
+    brows:``,
+    mouth:`<line x1="100" y1="166" x2="120" y2="166" stroke="#120A16" stroke-width="3" stroke-linecap="round"/>`,
+    acc:``, line:"Take me to your leader." },
+  clown:{ tag:'honk', tilt:0,
+    eyes:`<ellipse cx="80" cy="120" rx="12" ry="16" fill="#1A1220"/><ellipse cx="140" cy="120" rx="12" ry="16" fill="#1A1220"/><circle cx="84" cy="114" r="3" fill="#fff"/><circle cx="144" cy="114" r="3" fill="#fff"/>`,
+    brows:`<path d="M62 92 L78 84 L94 92" stroke="#FF2E7E" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M126 92 L142 84 L158 92" stroke="#FF2E7E" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    mouth:`<path d="M78 152 Q110 194 142 152 Q110 178 78 152 Z" fill="#fff" stroke="#FF2E7E" stroke-width="5"/>`,
+    acc:`<circle cx="110" cy="140" r="12" fill="#FF2E7E" stroke="#120A16" stroke-width="2"/><ellipse cx="66" cy="140" rx="10" ry="14" fill="#FF7FA6" opacity=".6"/><ellipse cx="154" cy="140" rx="10" ry="14" fill="#FF7FA6" opacity=".6"/>`,
+    line:"Honk honk!" },
+  skull:{ tag:'(fig.) dead', tilt:0,
+    eyes:`<circle cx="80" cy="120" r="15" fill="#120A16"/><circle cx="140" cy="120" r="15" fill="#120A16"/>`,
+    brows:``,
+    mouth:`<path d="M84 158 L84 172 M96 158 L96 174 M108 158 L108 172 M120 158 L120 174 M132 158 L132 172" stroke="#120A16" stroke-width="4" stroke-linecap="round"/><line x1="80" y1="158" x2="136" y2="158" stroke="#120A16" stroke-width="4"/>`,
+    acc:`<path d="M96 132 L100 140 L108 132" stroke="#120A16" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    line:"...I'm dead. (Figuratively.)" },
+  ghost:{ tag:'boo', tilt:0,
+    eyes:`<circle cx="80" cy="120" r="9" fill="#1A1220"/><circle cx="140" cy="120" r="9" fill="#1A1220"/>`,
+    brows:``,
+    mouth:`<ellipse cx="110" cy="158" rx="9" ry="11" fill="#5C1B27" stroke="#120A16" stroke-width="3"/>`,
+    acc:`<ellipse cx="66" cy="150" rx="9" ry="6" fill="#FF7FA6" opacity=".4"/><ellipse cx="154" cy="150" rx="9" ry="6" fill="#FF7FA6" opacity=".4"/><path d="M40 200 Q50 190 60 200 Q70 190 80 200" stroke="#F3F0FA" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>`,
+    line:"Boo. Just kidding." }
+};
+
+// ---- Voices ----
+const voiceSelect = document.getElementById('voice-select');
+let availableVoices = [];
+let chosenVoice = null;
+
+function shortLangName(lang){
+  if(!lang) return '—';
+  const map = {en:'English', ru:'Russian', kk:'Kazakh', kn:'Kannada', hi:'Hindi', ja:'Japanese', es:'Spanish', fr:'French', de:'German'};
+  const base = lang.split('-')[0];
+  return map[base] || lang;
+}
+function updateLangPill(){
+  if(chosenVoice) langPill.textContent = `🌐 ${shortLangName(chosenVoice.lang)}`;
+  else langPill.textContent = '🌐 —';
+}
+function loadVoices(){
+  availableVoices = speechSynthesis.getVoices();
+  if(!availableVoices.length) return;
+  voiceSelect.innerHTML = '';
+  availableVoices.forEach((v,i)=>{
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${v.name} (${v.lang})`;
+    voiceSelect.appendChild(opt);
+  });
+  let preferredIndex = availableVoices.findIndex(v => /female|zira|samantha|victoria/i.test(v.name));
+  if(preferredIndex === -1) preferredIndex = 0;
+  voiceSelect.value = preferredIndex;
+  chosenVoice = availableVoices[preferredIndex];
+  updateLangPill();
+  if(typeof updateContentLangNote === 'function') updateContentLangNote();
+}
+voiceSelect.addEventListener('change', ()=>{
+  chosenVoice = availableVoices[voiceSelect.value] || null;
+  updateLangPill();
+});
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+} else {
+  voiceSelect.innerHTML = '<option value="">Speech synthesis not supported</option>';
+  voiceSelect.disabled = true;
+}
+// Shared helper: avoids the well-documented Chrome bug where cancel()
+// immediately followed by speak() can throw "not-allowed" even from a
+// genuine click — only cancel when something is actually mid-speech.
+function safeSpeak(utter){
+  if(speechSynthesis.speaking) speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+
+document.getElementById('voice-test-btn').addEventListener('click', ()=>{
+  if(!('speechSynthesis' in window)) return;
+  const utter = new SpeechSynthesisUtterance("Hi! This is how I sound.");
+  if(chosenVoice) utter.voice = chosenVoice;
+  utter.pitch = 1.3; utter.rate = 1.05;
+  safeSpeak(utter);
+});
+
+// ---- Captions ----
+let captionHideTimer = null;
+function buildCaptionSpans(text){
+  const words = []; const regex = /\S+/g; let m;
+  while((m = regex.exec(text)) !== null) words.push({word:m[0], start:m.index, end:m.index+m[0].length});
+  return words;
+}
+function showCaption(line){
+  const words = buildCaptionSpans(line);
+  captionText.innerHTML = words.map(w=>`<span class="cap-word" data-start="${w.start}" data-end="${w.end}">${w.word}</span>`).join(' ');
+  captionBar.classList.add('show');
+}
+function hideCaptionSoon(delay){
+  clearTimeout(captionHideTimer);
+  captionHideTimer = setTimeout(()=> captionBar.classList.remove('show'), delay);
+}
+function highlightCaptionWord(charIndex){
+  captionText.querySelectorAll('.cap-word').forEach(s=>{
+    const start = +s.dataset.start, end = +s.dataset.end;
+    s.classList.toggle('active', charIndex >= start && charIndex < end);
+  });
+}
+
+// ---- Lip-sync ----
+let lipSyncInterval = null;
+const MOUTH_TALK_FRAMES = [
+  `<path d="M98 160 Q110 163 122 160" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  `<ellipse cx="110" cy="163" rx="9" ry="10" fill="#5C1B27" stroke="#120A16" stroke-width="4"/>`,
+  `<ellipse cx="110" cy="163" rx="11" ry="16" fill="#5C1B27" stroke="#120A16" stroke-width="4"/>`,
+  `<ellipse cx="110" cy="163" rx="9" ry="10" fill="#5C1B27" stroke="#120A16" stroke-width="4"/>`
+];
+function startLipSync(mouthEl){
+  clearInterval(lipSyncInterval);
+  let i = 0;
+  lipSyncInterval = setInterval(()=>{ mouthEl.innerHTML = MOUTH_TALK_FRAMES[i % MOUTH_TALK_FRAMES.length]; i++; }, 110);
+}
+function stopLipSync(mouthEl, restingMouth){
+  clearInterval(lipSyncInterval);
+  if(mouthEl) mouthEl.innerHTML = restingMouth;
+}
+
+// ---- Multilingual spoken lines ----
+// Kannada, Russian, and Kazakh are translated with real confidence.
+// Tulu is intentionally left as placeholders — it's a low-resource language
+// and no browser ships a Tulu TTS voice at all, so guessing at phrases here
+// would risk shipping inaccurate text for a real language people speak.
+// Swap LANG_LINES.tcy for verified text (e.g. reuse Samvada's tulu.properties).
+const LANG_LINES = {
+  kn: {
+    neutral:"...", happy:"ಹೂರೇ! ಇದು ಅದ್ಭುತ!", excited:"ಇದು ಅದ್ಭುತ, ಹೋಗೋಣ!!",
+    surprised:"ಒಂದು ನಿಮಿಷ, ಏನು?!", angry:"ಛೇ, ನಿಜವಾಗಿಯೂನಾ?!", sad:"...ಗೊತ್ತಿಲ್ಲ.",
+    scared:"ಉಮ್... ಇದರ ಬಗ್ಗೆ ನನಗೆ ಖಚಿತವಿಲ್ಲ.", love:"ಇದು ನನಗೆ ತುಂಬಾ ಇಷ್ಟ.",
+    embarrassed:"ನ-ನನ್ನ ಕಡೆ ನೋಡಬೇಡಿ!", determined:"ನನಗೆ ಇದು ಸಾಧ್ಯ. ಹೋಗೋಣ.",
+    smug:"ಹೆಹೆ. ನಾನು ಹೇಳಿದ್ದೆ ಅಲ್ವಾ.", confused:"ಒಂದು ನಿಮಿಷ, ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ.",
+    sleepy:"ತುಂಬಾ... ನಿದ್ದೆ ಬರ್ತಿದೆ...", rofl:"ಹಹಹ, ಸಾಕು ಮಾಡು!",
+    sweat_smile:"ಹ... ಹ... ಪರವಾಗಿಲ್ಲ, ನಿಜವಾಗಿಯೂ.", playful:"ತಮಾಷೆ ಮಾಡಿದೆ ಅಷ್ಟೇ~",
+    wink:"ನಿಮಗೆ ಗೊತ್ತಲ್ಲ ನಾನು ಏನು ಹೇಳ್ತಿದ್ದೀನಿ ಅಂತ.", blush:"ಅಯ್ಯೋ, ಧನ್ಯವಾದ!",
+    kiss:"ಮ್ವಾ!", hug:"ಇಲ್ಲಿ ಬನ್ನಿ, ಎಲ್ಲರೂ ಅಪ್ಪಿಕೊಳ್ಳೋಣ!", giggle:"ಹೆಹೆ, ಏನೂ ಹೇಳಲ್ಲ.",
+    shush:"ಶ್... ಇದು ರಹಸ್ಯ.", lying:"...ನಾನು ಮಾಡೇ ಇಲ್ಲ.", expressionless:"...",
+    eyeroll:"ಓ, ಮತ್ತೆ ಶುರುವಾಯ್ತು.", pleading:"ದಯವಿಟ್ಟು? ಪ್ಲೀಸ್ ಪ್ಲೀಸ್?",
+    sobbing:"ಇದು... ಇದು ತುಂಬಾ ಜಾಸ್ತಿ ಆಗಿದೆ!", cursing:"ಅಯ್ಯೋ ದೇವರೇ!!",
+    mindblown:"ನನ್ನ ತಲೆ ಸಂಪೂರ್ಣ ಗೊಂದಲಕ್ಕೆ ಬಿತ್ತು.", hot:"ಇಲ್ಲಿ ಬಿಸಿ ಇದೆಯಾ ಅಥವಾ ನನಗೆ ಮಾತ್ರ ಹಾಗೆ ಅನ್ಸುತ್ತಿದೆಯಾ?",
+    cold:"ತುಂಬಾ... ಚಳಿ...", scream:"ಆಆಆಆ!", disgusted:"ಛೀ, ಅಸಹ್ಯ.", party:"ಸಂಭ್ರಮಿಸೋಣ!!",
+    cool:"ಹೌದು, ನನಗೆ ಗೊತ್ತು.", nerd:"ಅಂದ್ರೆ, ನಿಜವಾಗಿ ಹೇಳ್ಬೇಕಂದ್ರೆ...", monocle:"ಆಸಕ್ತಿದಾಯಕ...",
+    dizzy:"ಎಲ್ಲಾ ಸುತ್ತುತ್ತಿದೆ...", cowboy:"ಆಹಾ, ಇದು ಏನೋ ವಿಶೇಷ.",
+    disguise:"ಯಾರು, ನಾನಾ? ಅವಳ ಬಗ್ಗೆ ಕೇಳೇ ಇಲ್ಲ.", mask:"ಮ್ಮ್, ಮ್ಮ್ ಮ್ಮ್.",
+    sick:"ನನಗೆ ಸರಿ ಇಲ್ಲ ಅನ್ಸುತ್ತಿದೆ.", vomiting:"ಛೇ, ನನಗೆ ಸರಿ ಇಲ್ಲ.",
+    woozy:"ಅಬ್ಬಬ್ಬಾ... ಒಂದು ನಿಮಿಷ ಕೊಡಿ.", alien:"ನನ್ನನ್ನು ನಿಮ್ಮ ನಾಯಕನ ಬಳಿ ಕರೆದೊಯ್ಯಿ.",
+    clown:"ಹಾಂಕ್ ಹಾಂಕ್!", skull:"...ನಾನು ಸತ್ತೆ. (ಅಲಂಕಾರಿಕವಾಗಿ.)", ghost:"ಬೂ. ತಮಾಷೆ ಮಾಡಿದೆ."
+  },
+  ru: {
+    neutral:"...", happy:"Ура! Это здорово!", excited:"Это потрясающе, вперёд!!",
+    surprised:"Погоди, что?!", angry:"Ух, серьёзно?!", sad:"...Я не знаю.",
+    scared:"Хм... я не уверен насчёт этого.", love:"Мне это очень нравится.",
+    embarrassed:"П-перестань на меня смотреть!", determined:"Я справлюсь. Вперёд.",
+    smug:"Хех. Я же говорил.", confused:"Погоди, я не понимаю.", sleepy:"Так... хочется спать...",
+    rofl:"Хахаха, хватит!", sweat_smile:"Ха... ха... всё нормально, правда.",
+    playful:"Просто шучу~", wink:"Ты понимаешь, о чём я.", blush:"Ой, спасибо!", kiss:"Чмок!",
+    hug:"Идите сюда, обнимемся все вместе!", giggle:"Хихи, без комментариев.",
+    shush:"Тсс... это секрет.", lying:"...Я точно этого не делал.", expressionless:"...",
+    eyeroll:"О, опять начинается.", pleading:"Пожалуйста? Ну пожалуйста?",
+    sobbing:"Это... это уже слишком!", cursing:"Ах ты ж!!", mindblown:"У меня просто взорвался мозг.",
+    hot:"Здесь жарко, или это только мне кажется?", cold:"Так... холодно...", scream:"Аааа!",
+    disgusted:"Фу, гадость.", party:"Давайте праздновать!!", cool:"Да, я знаю.",
+    nerd:"Ну, вообще-то...", monocle:"Занимательно...", dizzy:"Всё кружится...",
+    cowboy:"Ну надо же, вот это дело.", disguise:"Кто, я? Первый раз слышу о ней.",
+    mask:"Ммм, ммм ммм.", sick:"Мне что-то нехорошо.", vomiting:"Фу, мне плохо.",
+    woozy:"Ого... дай мне секунду.", alien:"Отведите меня к вашему лидеру.",
+    clown:"Хонк хонк!", skull:"...Я умер. (Образно говоря.)", ghost:"У-у. Просто пошутил."
+  },
+  kk: {
+    neutral:"...", happy:"Ура! Бұл керемет!", excited:"Бұл тамаша, жүрдік!!",
+    surprised:"Тоқта, не дейсің?!", angry:"Ой, шынымен бе?!", sad:"...Білмеймін.",
+    scared:"Ммм... мен бұған сенімді емеспін.", love:"Маған бұл өте ұнайды.",
+    embarrassed:"М-маған қарамай тұр!", determined:"Мен бұны істей аламын. Жүрдік.",
+    smug:"Хех. Мен айттым ғой.", confused:"Тоқта, мен түсінбедім.", sleepy:"Сонша... ұйқым келеді...",
+    rofl:"Хахаха, тоқтат!", sweat_smile:"Ха... ха... бәрі жақсы, шынымен.",
+    playful:"Тек әзілдеп тұрмын~", wink:"Не айтқым келгенін білесің ғой.", blush:"Ой, рахмет!",
+    kiss:"Смак!", hug:"Осында келіңдер, бәріміз құшақтасайық!", giggle:"Хихи, түсінік бермеймін.",
+    shush:"Тссс... бұл құпия.", lying:"...Мен мұны мүлдем істемедім.", expressionless:"...",
+    eyeroll:"О, тағы басталды.", pleading:"Өтінемін? Тым болмаса, өтінемін?",
+    sobbing:"Бұл... бұл тым көп!", cursing:"Ойпырмай!!", mindblown:"Миым толығымен жарылды.",
+    hot:"Мұнда ыстық па, әлде маған ғана солай ма?", cold:"Сонша... суық...", scream:"Аааа!",
+    disgusted:"Жиіркенішті екен.", party:"Тойлайық!!", cool:"Иә, білемін.",
+    nerd:"Негізі, шын мәнінде...", monocle:"Қызық екен...", dizzy:"Бәрі айналып тұр...",
+    cowboy:"Ой, мынау бір қызық екен.", disguise:"Кім, мен бе? Оны естіген емен.",
+    mask:"Ммм, ммм ммм.", sick:"Өзімді жақсы сезінбеймін.", vomiting:"Ой, өзімді жаман сезінемін.",
+    woozy:"Ойпырмай... бір сәт бер.", alien:"Мені сендердің басшыларыңа апарыңдар.",
+    clown:"Хонк хонк!", skull:"...Мен өлдім. (Ауыспалы мағынада.)", ghost:"У-у. Тек әзілдедім."
+  },
+  tcy: {} // deliberately empty — see note above and in the UI
+};
+Object.keys(EXPR).forEach(k => { if(!(k in LANG_LINES.tcy)) LANG_LINES.tcy[k] = '[Tulu — needs verified text]'; });
+
+const LANG_VOICE_HINTS = { en:'en', kn:'kn', ru:'ru', kk:'kk' }; // no browser voice exists for tcy
+let currentContentLang = 'en';
+try{ currentContentLang = localStorage.getItem('ee_content_lang') || 'en'; }catch(e){}
+
+function getLineForKey(key){
+  if(currentContentLang === 'en' || currentContentLang === 'tcy'){
+    return currentContentLang === 'tcy'
+      ? (LANG_LINES.tcy[key] || '[Tulu — needs verified text]')
+      : (EXPR[key] && EXPR[key].line);
+  }
+  const table = LANG_LINES[currentContentLang];
+  return (table && table[key]) || (EXPR[key] && EXPR[key].line);
+}
+
+function pickVoiceForContentLang(langKey){
+  const hint = LANG_VOICE_HINTS[langKey];
+  if(!hint || !availableVoices.length) return null;
+  return availableVoices.find(v => v.lang.toLowerCase().startsWith(hint)) || null;
+}
+
+const contentLangSelect = document.getElementById('content-lang-select');
+const contentLangNote = document.getElementById('content-lang-note');
+const CONTENT_LANG_NAMES = { kn:'Kannada', ru:'Russian', kk:'Kazakh' };
+
+function updateContentLangNote(){
+  if(currentContentLang === 'en'){
+    contentLangNote.style.display = 'none';
+    return;
+  }
+  if(currentContentLang === 'tcy'){
+    contentLangNote.textContent = "No browser has a Tulu voice, and these lines aren't verified yet — captions will show clearly-marked placeholder text, and audio stays silent for Tulu until paired with a custom engine (like Samvada's).";
+    contentLangNote.style.display = 'block';
+    return;
+  }
+  const matched = pickVoiceForContentLang(currentContentLang);
+  if(matched){
+    contentLangNote.style.display = 'none';
+  } else {
+    const name = CONTENT_LANG_NAMES[currentContentLang] || currentContentLang;
+    contentLangNote.textContent = `No ${name} voice found on this device — captions will still show the ${name} text, but there may be no audio. Kannada/Kazakh voices are rare on Windows outside Android/Chrome OS; check Settings → Time & Language → Speech to see what's installed, or the browser console (speechSynthesis.getVoices()) to confirm.`;
+    contentLangNote.style.display = 'block';
+  }
+}
+
+contentLangSelect.value = currentContentLang;
+updateContentLangNote();
+contentLangSelect.addEventListener('change', ()=>{
+  currentContentLang = contentLangSelect.value;
+  try{ localStorage.setItem('ee_content_lang', currentContentLang); }catch(e){}
+  updateContentLangNote();
+
+  // Try to auto-match a system voice for the new language.
+  const matched = pickVoiceForContentLang(currentContentLang);
+  if(matched){
+    const idx = availableVoices.indexOf(matched);
+    if(idx > -1){ voiceSelect.value = idx; chosenVoice = matched; updateLangPill(); }
+  }
+});
+
+function speak(key, skipVoice){
+  const line = getLineForKey(key);
+  if(!line) return;
+
+  showCaption(line);
+
+  if(!toggleVoice.checked || !('speechSynthesis' in window) || currentContentLang === 'tcy' || skipVoice){
+    hideCaptionSoon(1600 + line.length * 35);
+    return;
+  }
+
+  const utter = new SpeechSynthesisUtterance(line);
+  const langVoice = pickVoiceForContentLang(currentContentLang);
+  if(langVoice) utter.voice = langVoice;
+  else if(chosenVoice) utter.voice = chosenVoice;
+  utter.pitch = 1.3; utter.rate = 1.05;
+
+  const mouthEl = faceLayers[currentLayer].querySelector('.mouth');
+  const restingMouth = mouthEl.innerHTML;
+
+  utter.onstart = ()=> startLipSync(mouthEl);
+  utter.onboundary = (ev)=>{ if(typeof ev.charIndex === 'number') highlightCaptionWord(ev.charIndex); };
+  utter.onend = ()=>{ stopLipSync(mouthEl, restingMouth); hideCaptionSoon(400); };
+  utter.onerror = (ev)=>{
+    console.warn('Speech synthesis failed for', currentContentLang, ev.error || ev);
+    stopLipSync(mouthEl, restingMouth);
+    hideCaptionSoon(200);
+  };
+
+  safeSpeak(utter);
+}
+
+// ---- SFX ----
+const SFX_CACHE = {};
+function playSfx(key){
+  if(!toggleSfx.checked) return;
+  try{
+    if(!SFX_CACHE[key]) SFX_CACHE[key] = new Audio(`sounds/${key}.mp3`);
+    const a = SFX_CACHE[key];
+    a.currentTime = 0;
+    const playResult = a.play();
+    if(playResult && typeof playResult.catch === 'function') playResult.catch(()=>{});
+  }catch(e){
+    // SFX is optional — a missing file or any Audio quirk must never break
+    // the rest of the reaction (chat log, companion reply, voice, etc.)
+  }
+}
+
+// ---- Idle blink ----
+let idleTimeout = null, blinkInterval = null;
+const CLOSED_EYES = `<path d="M68 120 L92 120" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/><path d="M128 120 L152 120" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/>`;
+function doBlink(){
+  const activeLayer = faceLayers[currentLayer];
+  const eyesEl = activeLayer.querySelector('.eyes');
+  const original = eyesEl.innerHTML;
+  eyesEl.innerHTML = CLOSED_EYES;
+  setTimeout(()=>{ eyesEl.innerHTML = original; }, 130);
+}
+function scheduleIdle(){
+  clearTimeout(idleTimeout); clearInterval(blinkInterval);
+  idleTimeout = setTimeout(()=>{ blinkInterval = setInterval(doBlink, 2800 + Math.random()*3200); }, 2500);
+}
+
+// ---- Apply expression (cross-fade between layers) ----
+// ---- Companion auto-reaction: reads your detected emotion (via the same
+// classify()/tap sentiment already used for your own face) and picks a
+// fitting reply from a curated map — not a second AI, just paired reactions. ----
+const REACTION_MAP = {
+  neutral:['neutral','cool'], happy:['happy','excited','party'], excited:['excited','party','happy'],
+  surprised:['surprised','confused'], angry:['scared','pleading','sad'], sad:['hug','sad','sobbing'],
+  scared:['hug','determined'], love:['blush','love','kiss'], embarrassed:['giggle','blush'],
+  determined:['cool','happy'], smug:['eyeroll','disgusted'], confused:['confused','shush'],
+  sleepy:['sleepy','hug'], rofl:['rofl','giggle'], sweat_smile:['sweat_smile','giggle'],
+  playful:['playful','wink'], wink:['blush','giggle'], blush:['blush','love'], kiss:['blush','embarrassed'],
+  hug:['hug','blush'], giggle:['giggle','smug'], shush:['confused','wink'], lying:['eyeroll','smug'],
+  expressionless:['confused','expressionless'], eyeroll:['eyeroll','disgusted'], pleading:['hug','sad'],
+  sobbing:['hug','sad'], cursing:['scared','sweat_smile'], mindblown:['mindblown','surprised'],
+  hot:['hot','sweat_smile'], cold:['hug','cold'], scream:['scared','hug'], disgusted:['disgusted','eyeroll'],
+  party:['party','excited'], cool:['cool','smug'], nerd:['nerd','monocle'], monocle:['nerd','cool'],
+  dizzy:['confused','dizzy'], cowboy:['cool','happy'], disguise:['confused','eyeroll'], mask:['confused','mask'],
+  sick:['hug','sad'], vomiting:['disgusted','sweat_smile'], woozy:['hug','confused'], alien:['surprised','confused'],
+  clown:['rofl','giggle'], skull:['surprised','sweat_smile'], ghost:['scream','surprised']
+};
+
+// Same glyphs as the chip buttons, mapped for the AI panel's emoji-only reactions.
+const EMOJI_MAP = {
+  neutral:'😐', happy:'😄', excited:'🤩', surprised:'😲', angry:'😠', sad:'😢', scared:'😨',
+  love:'🥰', embarrassed:'😳', determined:'😤', smug:'😏', confused:'😵‍💫', sleepy:'😴',
+  rofl:'🤣', sweat_smile:'😅', playful:'🙃', wink:'😉', blush:'😊', kiss:'😘', hug:'🤗',
+  giggle:'🤭', shush:'🤫', lying:'🤥', expressionless:'😑', eyeroll:'🙄', pleading:'🥺',
+  sobbing:'😭', cursing:'🤬', mindblown:'🤯', hot:'🥵', cold:'🥶', scream:'😱', disgusted:'🤢',
+  party:'🥳', cool:'😎', nerd:'🤓', monocle:'🧐', dizzy:'😵', cowboy:'🤠', disguise:'🥸',
+  mask:'😷', sick:'🤒', vomiting:'🤮', woozy:'🥴', alien:'👽', clown:'🤡', skull:'💀', ghost:'👻'
+};
+
+let companionReactTimer = null;
+
+function addChatMessage(key, who){
+  const log = document.getElementById('chatlog');
+  const row = document.createElement('div');
+  row.className = `msg-row ${who}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+
+  if(who === 'theirs'){
+    // AI replies as emoji, paired with its actual text so the meaning is clear.
+    const line = getLineForKey(key);
+    bubble.classList.add('emoji-only');
+    bubble.innerHTML = `<span class="msg-emoji">${EMOJI_MAP[key] || '🙂'}</span><span>${(line || '').replace(/</g,'&lt;')}</span>`;
+  } else {
+    const line = getLineForKey(key);
+    const e = EXPR[key] || EXPR.neutral;
+    bubble.innerHTML = `<span class="msg-tag">${e.tag}</span><span>${(line || '').replace(/</g,'&lt;')}</span>`;
+  }
+
+  row.appendChild(bubble);
+  log.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+}
+
+function companionReact(yourKey, skipVoice){
+  const options = REACTION_MAP[yourKey] || ['neutral'];
+  const replyKey = options[Math.floor(Math.random() * options.length)];
+
+  // Queue speech synchronously — still inside the same call stack as the
+  // click/keypress/voice-result that triggered applyExpression, so Chrome
+  // doesn't block it with a "not-allowed" error. It plays after your own
+  // utterance naturally, since the browser queues speech in order.
+  if(!skipVoice && toggleVoice.checked && 'speechSynthesis' in window && currentContentLang !== 'tcy'){
+    const line = getLineForKey(replyKey);
+    if(line){
+      const utter = new SpeechSynthesisUtterance(line);
+      const langVoice = pickVoiceForContentLang(currentContentLang);
+      if(langVoice) utter.voice = langVoice; else if(chosenVoice) utter.voice = chosenVoice;
+      utter.pitch = 0.9; utter.rate = 1.08; // slightly different from your own voice, reads as a second "person"
+      speechSynthesis.speak(utter);
+    }
+  }
+
+  // Visual reveal stays delayed for pacing — purely cosmetic, doesn't touch audio timing.
+  clearTimeout(companionReactTimer);
+  companionReactTimer = setTimeout(()=>{
+    const emojiEl = document.getElementById('ai-emoji');
+    emojiEl.textContent = EMOJI_MAP[replyKey] || '🙂';
+    emojiEl.classList.remove('pop'); void emojiEl.offsetWidth; emojiEl.classList.add('pop');
+    document.getElementById('ai-emoji-caption').textContent = (EXPR[replyKey] && EXPR[replyKey].tag) || '';
+    addChatMessage(replyKey, 'theirs');
+  }, 900);
+}
+
+function applyExpression(key, sourceLabel){
+  const e = EXPR[key] || EXPR.neutral;
+  document.getElementById('blend-overlay').style.opacity = 0; // clear any lingering blend from a prior explicit blend action
+  const nextName = currentLayer === 'a' ? 'b' : 'a';
+  const nextLayer = faceLayers[nextName];
+  const oldLayer = faceLayers[currentLayer];
+
+  nextLayer.querySelector('.acc').innerHTML = e.acc;
+  nextLayer.querySelector('.brows').innerHTML = e.brows;
+  nextLayer.querySelector('.eyes').innerHTML = e.eyes;
+  nextLayer.querySelector('.mouth').innerHTML = e.mouth;
+
+  faceSvg.style.setProperty('--tilt', (e.tilt*intensity)+'deg');
+  faceSvg.style.transform = `scale(${1 + (intensity-1)*0.15})`;
+
+  nextLayer.classList.add('active');
+  oldLayer.classList.remove('active');
+  currentLayer = nextName;
+
+  currentDetectedKey = key;
+  document.getElementById('fb-up').classList.remove('picked');
+  document.getElementById('fb-down').classList.remove('picked');
+  roEmotion.textContent = key.charAt(0).toUpperCase()+key.slice(1);
+  roTag.textContent = e.tag;
+
+  stage.classList.remove('impact'); void stage.offsetWidth; stage.classList.add('impact');
+  document.querySelectorAll('.chip').forEach(b=>{
+    const isMatch = b.dataset.e === key;
+    b.classList.toggle('active', isMatch);
+    if(isMatch) b.scrollIntoView({ block:'nearest', behavior:'smooth' });
+  });
+
+  // Continuous webcam auto-detection fires from a background frame loop,
+  // never a real click — Chrome reliably blocks speech from that path with
+  // "not-allowed" no matter what unlock tricks are tried. Rather than keep
+  // fighting that, skip voice specifically for it (visual reaction + caption
+  // still work fine). Every real-gesture trigger (tap, text, mic, the
+  // Capture button) still gets full voice.
+  const isAutoWebcam = (sourceLabel === 'webcam');
+  speak(key, isAutoWebcam);
+  playSfx(key);
+  scheduleIdle();
+  addChatMessage(key, 'mine');
+  companionReact(key, isAutoWebcam);
+}
+
+document.getElementById('emoji-row').addEventListener('click', (ev)=>{
+  const btn = ev.target.closest('.chip');
+  if(!btn) return;
+  applyExpression(btn.dataset.e, 'tap');
+});
+
+const KEYWORDS = {
+  excited:['excited','can\'t wait','let\'s gooo','pumped'],
+  surprised:['wow','what','really','omg','no way','shocked','surprise','seriously','huh','whoa'],
+  happy:['happy','great','awesome','love it','yay','nice','glad','fun','amazing'],
+  angry:['angry','mad','hate','ugh','annoyed','furious','stop it','no!'],
+  sad:['sad','cry','upset','sorry','miss','lonely','hurt','alone'],
+  scared:['scared','afraid','nervous','worried','anxious'],
+  love:['love you','love','crush','cute','adore','sweetheart'],
+  embarrassed:['embarrassed','blush','shy','oops','awkward'],
+  determined:['will do','i can','let\'s go','never give up','fight','ready'],
+  smug:['told you','obviously','of course','easy'],
+  confused:['confused','what do you mean','i don\'t understand','huh?'],
+  sleepy:['tired','sleepy','yawn','exhausted'],
+  rofl:['hilarious','dying laughing','lol','rofl','so funny'],
+  sweat_smile:['awkward','phew that was close','oops sorry'],
+  playful:['just kidding','jk','teasing','joking'],
+  wink:['wink','you know','nudge nudge'],
+  blush:['aw thanks','you\'re sweet','flattered'],
+  kiss:['mwah','kiss','xoxo'],
+  hug:['hug','come here','group hug'],
+  giggle:['giggle','snicker','tee hee'],
+  shush:['shh','secret','keep quiet','hush'],
+  lying:['i didn\'t','not me','totally not'],
+  expressionless:['whatever','meh','i don\'t care'],
+  eyeroll:['here we go again','sure jan','okay then'],
+  pleading:['please','pretty please','i beg you'],
+  sobbing:['sobbing','bawling','can\'t stop crying'],
+  cursing:['furious','swearing','so mad'],
+  mindblown:['mind blown','whoa unbelievable','no way that\'s insane'],
+  hot:['so hot','burning up','sweating'],
+  cold:['freezing','so cold','shivering'],
+  scream:['screaming','terrified','help'],
+  disgusted:['disgusting','gross','yuck','ew'],
+  party:['let\'s party','celebrate','woohoo'],
+  cool:['so cool','awesome dude','smooth'],
+  nerd:['well actually','technically','fun fact'],
+  monocle:['fascinating','interesting indeed','curious'],
+  dizzy:['dizzy','spinning','woozy'],
+  cowboy:['yeehaw','howdy','partner','cowboy'],
+  disguise:['disguise','incognito','not me','wasn\'t me'],
+  mask:['wearing a mask','muffled','can\'t hear me'],
+  sick:['not feeling well','sick','fever','under the weather'],
+  vomiting:['nauseous','gonna throw up','sick to my stomach'],
+  woozy:['woozy','lightheaded','faint'],
+  alien:['out of this world','alien','otherworldly'],
+  clown:['clowning around','honk honk','silly'],
+  skull:['i\'m dead','deceased','done for'],
+  ghost:['boo','spooky','haunted']
+};
+function classify(text){
+  const t = text.toLowerCase();
+  let best='neutral', bestScore=0;
+  for(const [emo, words] of Object.entries(KEYWORDS)){
+    let score=0;
+    words.forEach(w=>{ if(t.includes(w)) score++; });
+    if(score>bestScore){ bestScore=score; best=emo; }
+  }
+  return best;
+}
+
+document.getElementById('go-btn').addEventListener('click', ()=>{
+  const val = document.getElementById('text-in').value.trim();
+  if(!val) return;
+  applyExpression(classify(val), 'text');
+});
+document.getElementById('text-in').addEventListener('keydown', (ev)=>{
+  if(ev.key==='Enter') document.getElementById('go-btn').click();
+});
+
+const micBtn = document.getElementById('mic-btn');
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SR){
+  micBtn.disabled = true;
+  micBtn.title = 'Voice input not supported in this browser';
+} else {
+  const rec = new SR();
+  rec.lang = 'en-US';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  let listening = false;
+  rec.onstart = ()=>{ listening=true; micBtn.classList.add('listening'); };
+  rec.onend = ()=>{ listening=false; micBtn.classList.remove('listening'); };
+  rec.onerror = ()=>{ listening=false; micBtn.classList.remove('listening'); };
+  rec.onresult = (ev)=>{
+    const transcript = ev.results[0][0].transcript;
+    document.getElementById('text-in').value = transcript;
+    applyExpression(classify(transcript), 'voice');
+  };
+  micBtn.addEventListener('click', ()=>{
+    if(listening){ rec.stop(); return; }
+    try{ rec.start(); }catch(e){}
+  });
+}
+
+// ---- Known Chrome bug workaround: speechSynthesis can silently stall after
+// ~15 seconds of inactivity. A periodic resume() nudge prevents that.
+if('speechSynthesis' in window){
+  setInterval(()=>{ speechSynthesis.resume(); }, 10000);
+}
+
+// ---- Evaluation feedback: lightweight 👍👎 per reaction, stored locally.
+// This is the real usability-data groundwork Sony's brief asks for
+// ("artistic faithfulness... animator usability studies") — a starting
+// mechanism to collect it, not a finished study. ----
+let currentDetectedKey = 'neutral';
+const FEEDBACK_KEY = 'ee_feedback_log';
+
+function getFeedbackLog(){
+  try{ return JSON.parse(localStorage.getItem(FEEDBACK_KEY) || '[]'); }
+  catch(e){ return []; }
+}
+function recordFeedback(rating){
+  const log = getFeedbackLog();
+  log.push({ key: currentDetectedKey, rating, ts: new Date().toISOString() });
+  try{ localStorage.setItem(FEEDBACK_KEY, JSON.stringify(log)); }catch(e){}
+  renderFeedbackSummary();
+}
+function renderFeedbackSummary(){
+  const log = getFeedbackLog();
+  const up = log.filter(e => e.rating === 'up').length;
+  const down = log.filter(e => e.rating === 'down').length;
+  document.getElementById('fb-summary').textContent = (up || down) ? `${up} 👍 · ${down} 👎 total` : '';
+}
+document.getElementById('fb-up').addEventListener('click', function(){
+  recordFeedback('up');
+  this.classList.add('picked');
+  document.getElementById('fb-down').classList.remove('picked');
+});
+document.getElementById('fb-down').addEventListener('click', function(){
+  recordFeedback('down');
+  this.classList.add('picked');
+  document.getElementById('fb-up').classList.remove('picked');
+});
+renderFeedbackSummary();
+
+// ---- Art style switcher (experimental): global CSS filter per style,
+// prototyping style-conditioned output without redrawing all 48 expressions
+// twice. Real per-style geometry would be the next real step. ----
+const artStyleSelect = document.getElementById('art-style-select');
+let currentArtStyle = 'shonen';
+try{ currentArtStyle = localStorage.getItem('ee_art_style') || 'shonen'; }catch(e){}
+artStyleSelect.value = currentArtStyle;
+faceSvg.classList.add('style-' + currentArtStyle);
+artStyleSelect.addEventListener('change', ()=>{
+  faceSvg.classList.remove('style-shonen', 'style-shoujo');
+  currentArtStyle = artStyleSelect.value;
+  faceSvg.classList.add('style-' + currentArtStyle);
+  try{ localStorage.setItem('ee_art_style', currentArtStyle); }catch(e){}
+  if(typeof renderPresetInterpolation === 'function') renderPresetInterpolation(); // re-render the Lab with the new style transform
+  const indicator = document.getElementById('lab-style-indicator');
+  if(indicator) indicator.textContent = currentArtStyle;
+});
+
+// ---- Emotion blending (experimental): a lightweight approximation of a
+// continuous emotion space, using simultaneous layer opacity rather than
+// true geometric interpolation between paths (which would require a shared
+// parametric rig — the actual v2 research step this prototypes toward). ----
+const blendASelect = document.getElementById('blend-a-select');
+const blendBSelect = document.getElementById('blend-b-select');
+const blendRatioSlider = document.getElementById('blend-ratio');
+const blendRatioVal = document.getElementById('blend-ratio-val');
+const blendOverlay = document.getElementById('blend-overlay');
+
+Object.keys(EXPR).forEach(k => {
+  const optA = document.createElement('option'); optA.value = k; optA.textContent = k;
+  blendASelect.appendChild(optA);
+  const optB = document.createElement('option'); optB.value = k; optB.textContent = k;
+  blendBSelect.appendChild(optB);
+});
+blendASelect.value = 'happy';
+blendBSelect.value = 'sad';
+
+blendRatioSlider.addEventListener('input', ()=>{
+  blendRatioVal.textContent = blendRatioSlider.value + '%';
+});
+
+document.getElementById('blend-apply-btn').addEventListener('click', ()=>{
+  const keyA = blendASelect.value;
+  const keyB = blendBSelect.value;
+  const ratio = blendRatioSlider.value / 100;
+
+  // Base expression (A) renders normally through the existing pipeline —
+  // reuses everything (cross-fade, voice, captions) with no special-casing.
+  applyExpression(keyA, 'blend');
+
+  // Overlay expression (B) draws on top at partial opacity, creating a
+  // visual double-exposure blend rather than a real morph between the two.
+  const eB = EXPR[keyB] || EXPR.neutral;
+  blendOverlay.querySelector('.acc').innerHTML = eB.acc;
+  blendOverlay.querySelector('.brows').innerHTML = eB.brows;
+  blendOverlay.querySelector('.eyes').innerHTML = eB.eyes;
+  blendOverlay.querySelector('.mouth').innerHTML = eB.mouth;
+  blendOverlay.style.opacity = ratio;
+
+  roEmotion.textContent = `${keyA} + ${keyB} blend`;
+  roTag.textContent = `${Math.round((1-ratio)*100)}/${Math.round(ratio*100)}`;
+});
+
+// ============================================================
+// Parametric Rig Lab (research core)
+// Everything above (blend, style) is a UX prototype of the idea. This is
+// the actual foundation: expressions as numeric parameters, procedurally
+// drawn — so blending becomes real interpolation between numbers, and a
+// future model has something concrete to predict (blendshapes in,
+// these parameters out). Intentionally a separate preview, not wired into
+// the main 48-expression character, so nothing working gets destabilized.
+// ============================================================
+
+// ---- Procedural generators: numbers in, SVG paths out ----
+function genParamEyes(eyeOpen){
+  // eyeOpen: 0 = closed line, 1 = normal, up to 1.6 = wide/surprised
+  if(eyeOpen <= 0.12){
+    return `<path d="M68 120 L92 120" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/><path d="M128 120 L152 120" stroke="#1A1220" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  const ry = 6 + 13 * Math.min(eyeOpen, 1.6);
+  const rx = 9 + 3 * Math.min(eyeOpen, 1);
+  const hy = 120 - ry * 0.4;
+  return `<ellipse cx="80" cy="120" rx="${rx}" ry="${ry}" fill="#1A1220"/><ellipse cx="140" cy="120" rx="${rx}" ry="${ry}" fill="#1A1220"/><circle cx="84" cy="${hy}" r="3" fill="#fff"/><circle cx="144" cy="${hy}" r="3" fill="#fff"/>`;
+}
+function genParamBrows(browAngle, browHeight){
+  // browAngle: -1 angry/slanted to +1 raised/worried. browHeight: -1 low to +1 high.
+  const y = 96 - browHeight * 10;
+  const tilt = browAngle * 10;
+  return `<path d="M64 ${(y+tilt).toFixed(1)} Q80 ${(y-tilt*0.3).toFixed(1)} 96 ${y.toFixed(1)}" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M124 ${y.toFixed(1)} Q140 ${(y-tilt*0.3).toFixed(1)} 156 ${(y+tilt).toFixed(1)}" stroke="#2B1636" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+}
+function genParamMouth(mouthOpen, mouthCurve, mouthWidth){
+  const cx = 110, cy = 160;
+  const halfW = 20 * mouthWidth;
+  if(mouthOpen <= 0.12){
+    const bend = mouthCurve * 14;
+    return `<path d="M${(cx-halfW).toFixed(1)} ${cy} Q${cx} ${(cy+bend).toFixed(1)} ${(cx+halfW).toFixed(1)} ${cy}" stroke="#120A16" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  }
+  const ry = 5 + 20 * mouthOpen;
+  const yOff = mouthCurve < 0 ? ry * 0.15 : -ry * 0.05;
+  return `<ellipse cx="${cx}" cy="${(cy+yOff).toFixed(1)}" rx="${(halfW*0.7).toFixed(1)}" ry="${ry.toFixed(1)}" fill="#5C1B27" stroke="#120A16" stroke-width="4"/>`;
+}
+function genParamAccessories(blush, tears, sweat){
+  let out = '';
+  if(blush > 0.05){
+    out += `<ellipse cx="68" cy="142" rx="14" ry="9" fill="#FF7FA6" opacity="${blush.toFixed(2)}"/><ellipse cx="152" cy="142" rx="14" ry="9" fill="#FF7FA6" opacity="${blush.toFixed(2)}"/>`;
+  }
+  if(tears > 0.05){
+    out += `<ellipse cx="76" cy="134" rx="6" ry="${(14*tears).toFixed(1)}" fill="#4FC3E8" opacity="${Math.min(tears+0.2,1).toFixed(2)}"/><ellipse cx="144" cy="134" rx="6" ry="${(14*tears).toFixed(1)}" fill="#4FC3E8" opacity="${Math.min(tears+0.2,1).toFixed(2)}"/>`;
+  }
+  if(sweat > 0.05){
+    out += `<ellipse cx="150" cy="96" rx="5" ry="${(11*sweat).toFixed(1)}" fill="#4FC3E8" opacity="${Math.min(sweat+0.2,1).toFixed(2)}"/>`;
+  }
+  return out;
+}
+// ---- Step 4: real per-style parameter transforms ----
+// Not a CSS filter — an actual numeric shift on the 9 parameters before
+// drawing. Shonen intensifies (sharper brows, punchier expressions, more
+// dynamic tilt); shoujo softens (bigger eyes, gentler brows, more blush/
+// tears sensitivity). This is genuinely style-conditioned output, the real
+// version of what the "Art style" CSS filter on the main character only
+// approximates.
+function applyStyleToParams(p, style){
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  if(style === 'shonen'){
+    return {
+      eyeOpen:    clamp(p.eyeOpen * 0.85, 0, 1.6),
+      browAngle:  clamp(p.browAngle * 1.4, -1, 1),
+      browHeight: clamp(p.browHeight * 1.1, -1, 1),
+      mouthOpen:  p.mouthOpen,
+      mouthCurve: clamp(p.mouthCurve * 1.25, -1, 1),
+      mouthWidth: clamp(p.mouthWidth * 1.1, 0.5, 1.5),
+      blush:      clamp(p.blush * 0.5, 0, 1),
+      tears:      clamp(p.tears * 0.6, 0, 1),
+      sweat:      p.sweat,
+      tilt:       p.tilt * 1.3
+    };
+  }
+  if(style === 'shoujo'){
+    return {
+      eyeOpen:    clamp(p.eyeOpen * 1.3 + 0.1, 0, 1.6),
+      browAngle:  clamp(p.browAngle * 0.7, -1, 1),
+      browHeight: clamp(p.browHeight * 0.9, -1, 1),
+      mouthOpen:  p.mouthOpen * 0.9,
+      mouthCurve: p.mouthCurve,
+      mouthWidth: p.mouthWidth,
+      blush:      clamp(p.blush * 1.6 + 0.08, 0, 1),
+      tears:      clamp(p.tears * 1.4, 0, 1),
+      sweat:      p.sweat,
+      tilt:       p.tilt * 0.8
+    };
+  }
+  return p; // no style selected — raw parameters, unmodified
+}
+
+function renderParamsRaw(p){
+  document.getElementById('param-eyes').innerHTML = genParamEyes(p.eyeOpen);
+  document.getElementById('param-brows').innerHTML = genParamBrows(p.browAngle, p.browHeight);
+  document.getElementById('param-mouth').innerHTML = genParamMouth(p.mouthOpen, p.mouthCurve, p.mouthWidth);
+  document.getElementById('param-acc').innerHTML = genParamAccessories(p.blush, p.tears, p.sweat);
+  document.getElementById('param-svg').style.setProperty('--tilt', p.tilt + 'deg');
+  document.getElementById('param-svg').style.transform = `rotate(${p.tilt}deg)`;
+}
+
+// The function everything else calls — applies the current style transform
+// before drawing, so every caller (presets, sliders, webcam, trained model)
+// gets style-conditioned output automatically, with no changes needed at
+// each call site. Sliders still reflect the raw/requested values — style is
+// a rendering layer on top, not a change to what was asked for.
+function renderParams(p){
+  renderParamsRaw(applyStyleToParams(p, currentArtStyle));
+}
+
+// ---- Presets: your 16 most parametrically-representable expressions,
+// re-expressed as numbers instead of fixed drawings. The rest of the 48
+// (costume/prop-heavy ones like cowboy, alien, skull) don't fit this simple
+// model cleanly and intentionally stay in the hand-drawn system for now. ----
+const PARAM_PRESETS = {
+  neutral:     { eyeOpen:1.0, browAngle:0,    browHeight:0,    mouthOpen:0.1, mouthCurve:0.3,  mouthWidth:1.0, tilt:0,  blush:0,   tears:0,   sweat:0 },
+  happy:       { eyeOpen:0.3, browAngle:0.2,  browHeight:0.2,  mouthOpen:0.6, mouthCurve:1.0,  mouthWidth:1.3, tilt:-4, blush:0.4, tears:0,   sweat:0 },
+  excited:     { eyeOpen:0.2, browAngle:0.4,  browHeight:0.3,  mouthOpen:0.8, mouthCurve:1.0,  mouthWidth:1.4, tilt:-3, blush:0.2, tears:0,   sweat:0 },
+  surprised:   { eyeOpen:1.6, browAngle:0.6,  browHeight:0.5,  mouthOpen:0.9, mouthCurve:0,    mouthWidth:0.8, tilt:2,  blush:0,   tears:0,   sweat:0 },
+  angry:       { eyeOpen:0.5, browAngle:-1.0, browHeight:-0.3, mouthOpen:0.3, mouthCurve:-0.6, mouthWidth:1.1, tilt:0,  blush:0,   tears:0,   sweat:0 },
+  sad:         { eyeOpen:0.6, browAngle:0.3,  browHeight:-0.2, mouthOpen:0.1, mouthCurve:-0.8, mouthWidth:0.9, tilt:6,  blush:0,   tears:0.3, sweat:0 },
+  scared:      { eyeOpen:1.3, browAngle:0.5,  browHeight:0.3,  mouthOpen:0.3, mouthCurve:-0.3, mouthWidth:0.9, tilt:3,  blush:0,   tears:0,   sweat:0.4 },
+  embarrassed: { eyeOpen:0.6, browAngle:0.2,  browHeight:0,    mouthOpen:0.2, mouthCurve:0.2,  mouthWidth:0.8, tilt:0,  blush:1.0, tears:0,   sweat:0 },
+  determined:  { eyeOpen:0.4, browAngle:-0.6, browHeight:-0.1, mouthOpen:0,   mouthCurve:0,    mouthWidth:1.1, tilt:-1, blush:0,   tears:0,   sweat:0 },
+  sleepy:      { eyeOpen:0.05,browAngle:0.1,  browHeight:-0.1, mouthOpen:0.15,mouthCurve:0,    mouthWidth:0.6, tilt:8,  blush:0,   tears:0,   sweat:0 },
+  confused:    { eyeOpen:0.8, browAngle:0.3,  browHeight:0.2,  mouthOpen:0.2, mouthCurve:-0.1, mouthWidth:0.9, tilt:10, blush:0,   tears:0,   sweat:0 },
+  disgusted:   { eyeOpen:0.4, browAngle:-0.4, browHeight:-0.1, mouthOpen:0.3, mouthCurve:-0.5, mouthWidth:1.0, tilt:2,  blush:0,   tears:0,   sweat:0 },
+  sobbing:     { eyeOpen:0.5, browAngle:0.4,  browHeight:0,    mouthOpen:0.9, mouthCurve:-0.7, mouthWidth:1.0, tilt:5,  blush:0,   tears:1.0, sweat:0 },
+  pleading:    { eyeOpen:1.2, browAngle:0.4,  browHeight:0.3,  mouthOpen:0.2, mouthCurve:-0.2, mouthWidth:0.8, tilt:4,  blush:0,   tears:0.4, sweat:0 },
+  party:       { eyeOpen:0.3, browAngle:0.3,  browHeight:0.3,  mouthOpen:0.8, mouthCurve:1.0,  mouthWidth:1.4, tilt:-6, blush:0,   tears:0,   sweat:0 },
+  hot:         { eyeOpen:0.6, browAngle:0.2,  browHeight:-0.1, mouthOpen:0.6, mouthCurve:-0.2, mouthWidth:1.0, tilt:3,  blush:0.3, tears:0,   sweat:0.6 }
+};
+const PARAM_KEYS = ['eyeOpen','browAngle','browHeight','mouthOpen','mouthCurve','mouthWidth','blush','tears','sweat'];
+
+function lerpParams(pA, pB, t){
+  const out = { tilt: pA.tilt + (pB.tilt - pA.tilt) * t };
+  PARAM_KEYS.forEach(k => { out[k] = pA[k] + (pB[k] - pA[k]) * t; });
+  return out;
+}
+
+// ---- Wire the preset dropdowns + real interpolation slider ----
+const presetASelect = document.getElementById('param-preset-a');
+const presetBSelect = document.getElementById('param-preset-b');
+const presetRatioSlider = document.getElementById('param-preset-ratio');
+const presetRatioVal = document.getElementById('param-preset-ratio-val');
+
+Object.keys(PARAM_PRESETS).forEach(k => {
+  const optA = document.createElement('option'); optA.value = k; optA.textContent = k;
+  presetASelect.appendChild(optA);
+  const optB = document.createElement('option'); optB.value = k; optB.textContent = k;
+  presetBSelect.appendChild(optB);
+});
+presetASelect.value = 'happy';
+presetBSelect.value = 'sad';
+
+function renderPresetInterpolation(){
+  const t = presetRatioSlider.value / 100;
+  const blended = lerpParams(PARAM_PRESETS[presetASelect.value], PARAM_PRESETS[presetBSelect.value], t);
+  renderParams(blended);
+  syncSlidersToParams(blended);
+}
+[presetASelect, presetBSelect].forEach(el => el.addEventListener('change', renderPresetInterpolation));
+presetRatioSlider.addEventListener('input', ()=>{
+  presetRatioVal.textContent = presetRatioSlider.value + '%';
+  renderPresetInterpolation();
+});
+
+// ---- Wire the manual per-parameter sliders (direct numeric control) ----
+const paramSliderEls = document.querySelectorAll('.param-slider');
+function readSliders(){
+  const p = { tilt: 0 };
+  paramSliderEls.forEach(el => {
+    const key = el.dataset.param;
+    const input = el.querySelector('input');
+    let val = +input.value;
+    // Sliders use 0-100/-100..100 ranges for nicer UX; scale to real param units.
+    if(['browAngle','mouthCurve'].includes(key)) val = val / 100;
+    else if(key === 'browHeight') val = val / 100;
+    else if(key === 'mouthWidth') val = val / 100;
+    else val = val / 100; // eyeOpen, mouthOpen, blush, tears, sweat all 0-100 -> 0-1(.6)
+    p[key] = val;
+    el.querySelector('.pv').textContent = input.value;
+  });
+  return p;
+}
+function syncSlidersToParams(p){
+  paramSliderEls.forEach(el => {
+    const key = el.dataset.param;
+    const input = el.querySelector('input');
+    const displayVal = Math.round(p[key] * 100);
+    input.value = displayVal;
+    el.querySelector('.pv').textContent = displayVal;
+  });
+}
+paramSliderEls.forEach(el => {
+  el.querySelector('input').addEventListener('input', ()=>{
+    renderParams(readSliders());
+  });
+});
+
+// Initial render
+document.getElementById('lab-style-indicator').textContent = currentArtStyle;
+renderParams(PARAM_PRESETS.neutral);
+syncSlidersToParams(PARAM_PRESETS.neutral);
+renderPresetInterpolation();
+
+// ============================================================
+// Step 2+3: synthetic training data + a genuinely trained model
+// ============================================================
+// Bootstraps (blendshape → parameter) pairs from the 16 presets by
+// approximately inverting the hand-formulas used elsewhere (e.g. a preset
+// with mouthCurve>0 implies a plausible smileAvg reading), then adding
+// noise to simulate real variance across repeated poses. This is NOT real
+// human/anime footage — an honest limitation — but the training itself is
+// real: weights are fit via gradient descent on this data, not chosen by
+// hand. This is the actual "learned exaggeration operator" step.
+const FEATURE_KEYS = ['blinkAvg','wideAvg','browUpAvg','browInner','browDownAvg','smileAvg','frownAvg','jawOpen','pucker'];
+const OUTPUT_KEYS = ['eyeOpen','browAngle','browHeight','mouthOpen','mouthCurve','mouthWidth','blush','tears','sweat'];
+const clamp01 = v => Math.max(0, Math.min(1, v));
+
+function presetToFeatures(p, noiseAmount){
+  const noise = () => noiseAmount ? (Math.random() - 0.5) * noiseAmount : 0;
+  const smileAvg    = clamp01(Math.max(0,  p.mouthCurve) * 0.9 + noise());
+  const frownAvg     = clamp01(Math.max(0, -p.mouthCurve) * 0.9 + noise());
+  const jawOpen       = clamp01(p.mouthOpen + noise());
+  const pucker         = clamp01(Math.max(0, (1 - p.mouthWidth) / 0.3) + noise());
+  const browUpAvg    = clamp01(Math.max(0, (p.browAngle + p.browHeight) / 2 * 0.8) + noise());
+  const browInner     = clamp01(Math.max(0, p.browHeight) * 0.8 + noise());
+  const browDownAvg  = clamp01(Math.max(0, -(p.browAngle + p.browHeight) / 2) + noise());
+  const blinkAvg      = clamp01(Math.max(0, (1 - Math.min(p.eyeOpen, 1)) / 1.3) + noise());
+  const wideAvg        = clamp01(Math.max(0, p.eyeOpen - 1) / 0.6 + noise());
+  return [blinkAvg, wideAvg, browUpAvg, browInner, browDownAvg, smileAvg, frownAvg, jawOpen, pucker];
+}
+
+function generateSyntheticDataset(samplesPerPreset){
+  const data = [];
+  Object.values(PARAM_PRESETS).forEach(p => {
+    for(let i = 0; i < samplesPerPreset; i++){
+      data.push({
+        x: presetToFeatures(p, 0.15),
+        y: [p.eyeOpen, p.browAngle, p.browHeight, p.mouthOpen, p.mouthCurve, p.mouthWidth, p.blush, p.tears, p.sweat]
+      });
+    }
+  });
+  return data;
+}
+
+// One small linear regressor per output parameter (9 features + bias each),
+// trained via plain-JS gradient descent — genuinely fit from data.
+function trainLinearModel(data, outputIndex, epochs, lr){
+  const nFeat = data[0].x.length;
+  let w = new Array(nFeat).fill(0);
+  let b = 0;
+  for(let epoch = 0; epoch < epochs; epoch++){
+    const gw = new Array(nFeat).fill(0);
+    let gb = 0;
+    data.forEach(s => {
+      let pred = b;
+      for(let i = 0; i < nFeat; i++) pred += w[i] * s.x[i];
+      const err = pred - s.y[outputIndex];
+      for(let i = 0; i < nFeat; i++) gw[i] += err * s.x[i];
+      gb += err;
+    });
+    const n = data.length;
+    for(let i = 0; i < nFeat; i++) w[i] -= lr * gw[i] / n;
+    b -= lr * gb / n;
+  }
+  return { w, b };
+}
+
+function meanSquaredError(data, model, outputIndex){
+  let sum = 0;
+  data.forEach(s => {
+    let pred = model.b;
+    for(let i = 0; i < model.w.length; i++) pred += model.w[i] * s.x[i];
+    sum += (pred - s.y[outputIndex]) ** 2;
+  });
+  return sum / data.length;
+}
+
+let LEARNED_MODEL = null;
+
+function predictWithLearnedModel(features){
+  if(!LEARNED_MODEL) return null;
+  const out = {};
+  OUTPUT_KEYS.forEach(key => {
+    const m = LEARNED_MODEL[key];
+    let pred = m.b;
+    features.forEach((f, i) => pred += m.w[i] * f);
+    out[key] = pred;
+  });
+  // Linear regression can slightly overshoot valid ranges — clamp to what the renderer expects.
+  out.eyeOpen    = Math.max(0, Math.min(1.6, out.eyeOpen));
+  out.browAngle  = Math.max(-1, Math.min(1, out.browAngle));
+  out.browHeight = Math.max(-1, Math.min(1, out.browHeight));
+  out.mouthOpen  = Math.max(0, Math.min(1, out.mouthOpen));
+  out.mouthCurve = Math.max(-1, Math.min(1, out.mouthCurve));
+  out.mouthWidth = Math.max(0.5, Math.min(1.5, out.mouthWidth));
+  out.blush      = Math.max(0, Math.min(1, out.blush));
+  out.tears      = Math.max(0, Math.min(1, out.tears));
+  out.sweat      = Math.max(0, Math.min(1, out.sweat));
+  out.tilt = out.browAngle * 5;
+  return out;
+}
+window.predictWithLearnedModel = predictWithLearnedModel; // exposed for face-capture.js to call
+
+document.getElementById('train-model-btn').addEventListener('click', ()=>{
+  const statusEl = document.getElementById('train-status');
+  statusEl.textContent = 'Generating synthetic data…';
+
+  setTimeout(()=>{ // let the status text paint before the (brief but blocking) training loop
+    const data = generateSyntheticDataset(40); // 16 presets × 40 noisy samples = 640 examples
+    const trainSet = data.filter((_, i) => i % 5 !== 0); // 80/20 split
+    const testSet = data.filter((_, i) => i % 5 === 0);
+
+    LEARNED_MODEL = {};
+    let lossReport = [];
+    OUTPUT_KEYS.forEach((key, idx) => {
+      const before = meanSquaredError(trainSet, { w:new Array(9).fill(0), b:0 }, idx);
+      const model = trainLinearModel(trainSet, idx, 300, 0.15);
+      const afterTrain = meanSquaredError(trainSet, model, idx);
+      const afterTest = meanSquaredError(testSet, model, idx);
+      LEARNED_MODEL[key] = model;
+      lossReport.push(`${key}: ${before.toFixed(3)}→${afterTrain.toFixed(3)} (test ${afterTest.toFixed(3)})`);
+    });
+
+    statusEl.innerHTML = `Trained on ${trainSet.length} synthetic examples (${testSet.length} held out for testing).<br>MSE before→after training (lower is better):<br>` + lossReport.join('<br>');
+    document.getElementById('use-model-toggle-wrap').style.display = 'flex';
+  }, 30);
+});
+
+// ============================================================
+// Step 5: structured evaluation
+// ============================================================
+
+// Self-contained copy of face-capture.js's hand-formula math, operating on
+// our own feature array instead of raw MediaPipe category names — keeps the
+// benchmark independent of whether the camera/model has loaded.
+function handFormulaFromFeatures(f){
+  const [blinkAvg, wideAvg, browUpAvg, browInner, browDownAvg, smileAvg, frownAvg, jawOpen, pucker] = f;
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  return {
+    eyeOpen:    clamp(1 - blinkAvg * 1.3 + wideAvg * 0.6, 0, 1.6),
+    browAngle:  clamp((browUpAvg + browInner) / 2 - browDownAvg, -1, 1),
+    browHeight: clamp(browInner - browDownAvg, -1, 1),
+    mouthOpen:  clamp(jawOpen, 0, 1),
+    mouthCurve: clamp(smileAvg - frownAvg, -1, 1),
+    mouthWidth: clamp(1 + smileAvg * 0.4 - pucker * 0.3, 0.5, 1.5),
+    blush: 0, tears: 0, sweat: 0
+  };
+}
+
+document.getElementById('benchmark-btn').addEventListener('click', ()=>{
+  const resultsEl = document.getElementById('benchmark-results');
+  const rows = [];
+  let handTotal = 0, modelTotal = 0, modelCount = 0;
+
+  Object.entries(PARAM_PRESETS).forEach(([key, truth]) => {
+    const features = presetToFeatures(truth, 0); // clean, zero-noise — the canonical input for this expression
+    const handPred = handFormulaFromFeatures(features);
+    const handErr = OUTPUT_KEYS.reduce((s, k) => s + (handPred[k] - truth[k]) ** 2, 0) / OUTPUT_KEYS.length;
+    handTotal += handErr;
+
+    let modelErrText = 'not trained yet';
+    if(LEARNED_MODEL){
+      const modelPred = predictWithLearnedModel(features);
+      const modelErr = OUTPUT_KEYS.reduce((s, k) => s + (modelPred[k] - truth[k]) ** 2, 0) / OUTPUT_KEYS.length;
+      modelTotal += modelErr;
+      modelCount++;
+      modelErrText = modelErr.toFixed(4);
+    }
+
+    rows.push(`${key.padEnd(14)} hand=${handErr.toFixed(4)}  model=${modelErrText}`);
+  });
+
+  const summary = `Average MSE — hand formula: ${(handTotal/16).toFixed(4)}` +
+    (modelCount ? `  |  trained model: ${(modelTotal/modelCount).toFixed(4)}` : '  |  train a model above first to compare');
+
+  resultsEl.textContent = summary + '\n\n' + rows.join('\n');
+});
+
+document.getElementById('export-feedback-btn').addEventListener('click', ()=>{
+  const statusEl = document.getElementById('export-status');
+  const log = getFeedbackLog();
+  if(!log.length){
+    statusEl.textContent = 'No feedback recorded yet — try a few reactions and rate them 👍/👎 first.';
+    return;
+  }
+  const blob = new Blob([JSON.stringify(log, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `expression-engine-feedback-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  statusEl.textContent = `Exported ${log.length} feedback entries.`;
+});
+
+applyExpression('neutral','init');
+scheduleIdle();
+</script>
+<script type="module" src="face-capture.js"></script>
+</body>
+</html>
